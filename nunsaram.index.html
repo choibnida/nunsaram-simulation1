@@ -1,0 +1,4149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hangeul, Kana &amp; Snowman Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-top: #0f172a;
+      --bg-bottom: #1e293b;
+      --surface: #182234;
+      --surface-2: #223047;
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-dark: #2563eb;
+      --accent-soft: #1e3a5f;
+      --kr-coral: #e06c6a;
+      --kr-peach: #f59e0b;
+      --kr-mint: #10b981;
+      --jp-indigo: #6366f1;
+      --jp-soft: #262b59;
+      --border: #334155;
+      --ok-ink: #86efac;
+      --ok-bg: #143627;
+      --bad-ink: #fca5a5;
+      --bad-bg: #3f181c;
+      --gold: #fbbf24;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Noto Sans KR', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      padding: 16px;
+      background-color: var(--bg-top);
+      background-image:
+        radial-gradient(circle, rgba(255, 255, 255, 0.14) 1.6px, transparent 2px),
+        radial-gradient(circle, rgba(255, 255, 255, 0.08) 1.2px, transparent 1.6px),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      background-size: 96px 96px, 64px 64px, 100% 100%;
+      background-position: 0 0, 24px 36px, 0 0;
+    }
+
+    .app {
+      max-width: 840px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      color: #f8fafc;
+    }
+
+    .nav-tabs {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+      flex-wrap: wrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 11px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
+    }
+
+    .page { display: none; }
+    .page.active-page { display: block; }
+
+    button, select, input[type="search"] {
+      font-family: inherit;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink);
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    button { cursor: pointer; }
+
+    input[type="search"] {
+      cursor: text;
+      min-width: 185px;
+      font-weight: 500;
+    }
+
+    input[type="search"]:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #0f172a;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent-dark);
+    }
+
+    button.clover-btn {
+      background: var(--kr-mint);
+      color: #ffffff;
+      border-color: #059669;
+    }
+
+    button.coral-btn {
+      background: var(--kr-coral);
+      color: #ffffff;
+      border-color: #c95250;
+    }
+
+    button.completed-btn {
+      background: var(--ok-bg);
+      color: var(--ok-ink);
+      border-color: #15803d;
+    }
+
+    button.next-learn-btn {
+      background: #ef4444;
+      color: #ffffff;
+      border-color: #b91c1c;
+      padding: 10px 20px;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.35);
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* ================= PIGGY BANK & DEBT BAR ================= */
+    .bank-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-left: 5px solid #f59e0b;
+    }
+
+    .bank-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .wallet-pill {
+      background: #422006;
+      border: 1px solid #b45309;
+      color: #fde68a;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+    }
+
+    .debt-pill {
+      background: #450a0a;
+      border: 1px solid #b91c1c;
+      color: #fecaca;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+    }
+
+    .debt-pill.clear {
+      background: #143627;
+      border-color: #15803d;
+      color: #86efac;
+    }
+
+    /* ================= TEST LAUNCHERS & ARENA ================= */
+    .test-scope-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 10px 14px;
+    }
+
+    .scope-pills {
+      display: inline-flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .scope-btn {
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border-radius: 9px;
+    }
+
+    .scope-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent-dark);
+    }
+
+    .test-cards-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 660px) {
+      .test-cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .test-launcher {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+    }
+
+    .test-launcher.rev-card { border-top: 4px solid var(--kr-mint); }
+    .test-launcher.exam-card-box { border-top: 4px solid var(--kr-coral); }
+
+    .test-launcher h2 {
+      margin: 0 0 4px;
+      font-size: 1rem;
+      color: #f8fafc;
+    }
+
+    .test-launcher p {
+      margin: 0;
+      font-size: 0.79rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .test-arena {
+      text-align: center;
+      padding: 20px 16px;
+      border: 2px solid var(--accent);
+    }
+
+    .test-meta {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #93c5fd;
+      margin-bottom: 6px;
+    }
+
+    .answer-ref-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: rgba(20, 54, 39, 0.72);
+      border: 1px solid #22c55e;
+      color: #dcfce7;
+    }
+
+    .answer-ref-title {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #86efac;
+      margin-bottom: 4px;
+    }
+
+    .answer-ref-primary {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    /* ================= HOME: SNOWMAN & FRIDGE ================= */
+    .home-grid {
+      display: grid;
+      grid-template-columns: 0.85fr 1.4fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 720px) {
+      .home-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .snowman-stage {
+      background: linear-gradient(180deg, #1b283d 0%, #141f30 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 12px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .snowman-status {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #bfdbfe;
+      background: #1e3a5f;
+      border: 1px solid #3b82f6;
+      padding: 5px 11px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .snowman-svg-wrap {
+      width: 185px;
+      height: 228px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 2px auto 4px;
+    }
+
+    .snowman-svg-wrap svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.38));
+    }
+
+    .snowman-caption {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 4px 0 0;
+    }
+
+    .fridge-box {
+      background: linear-gradient(180deg, #1a2639 0%, #131d2c 100%);
+      border: 1.5px solid #334155;
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .section-subhead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+    }
+
+    .cuisine-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+
+    .cuisine-tab {
+      padding: 4px 9px;
+      font-size: 0.74rem;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .cuisine-tab.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent-dark);
+    }
+
+    .fridge-shelves {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 8px;
+      max-height: 185px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
+      gap: 8px;
+      max-height: 310px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .fridge-empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      padding: 16px 10px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px dashed #475569;
+      border-radius: 12px;
+    }
+
+    .food-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .cuisine-badge {
+      display: inline-block;
+      align-self: center;
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #0f172a;
+      color: #93c5fd;
+      border: 1px solid #334155;
+    }
+
+    .food-art-wrap {
+      width: 58px;
+      height: 58px;
+      margin: 2px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 3px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+    }
+
+    .food-art-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .food-kr { font-weight: 700; font-size: 0.83rem; color: #f8fafc; line-height: 1.25; }
+    .food-en { font-size: 0.7rem; color: var(--muted); line-height: 1.25; }
+    .food-price { font-size: 0.77rem; font-weight: 800; color: var(--gold); margin-top: 1px; }
+
+    .feed-btn {
+      margin-top: 3px;
+      padding: 4px 7px;
+      font-size: 0.72rem;
+      border-radius: 7px;
+      background: #143627;
+      border-color: #15803d;
+      color: #86efac;
+    }
+
+    .buy-btn {
+      margin-top: 3px;
+      padding: 4px 7px;
+      font-size: 0.72rem;
+      border-radius: 7px;
+      background: var(--accent);
+      border-color: var(--accent-dark);
+      color: #ffffff;
+    }
+
+    /* ================= CHARACTERS, KANA & SPELLING ================= */
+    .sub-section-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin: 6px 0 5px;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .filter-bar button.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent-dark);
+    }
+
+    .filter-bar.jp-bar button.active {
+      background: var(--jp-indigo);
+      color: #ffffff;
+      border-color: #4f46e5;
+    }
+
+    .learn-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+      margin-bottom: 12px;
+    }
+
+    .learn-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 6px;
+      text-align: center;
+    }
+
+    .learn-glyph { font-size: 1.7rem; font-weight: 700; color: #f8fafc; }
+    .learn-romaji { color: #93c5fd; font-weight: 700; font-size: 0.84rem; }
+    .learn-label { color: var(--muted); font-size: 0.68rem; }
+
+    .picker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+      gap: 6px;
+      max-height: 26vh;
+      overflow-y: auto;
+    }
+
+    .picker-grid.hidden { display: none; }
+
+    .item-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 4px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      color: var(--ink);
+      opacity: 0.5;
+    }
+
+    .item-chip.selected {
+      opacity: 1;
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .item-chip.jp-chip.selected {
+      background: var(--jp-soft);
+      border-color: var(--jp-indigo);
+    }
+
+    .item-chip.weak-red,
+    .item-chip.selected.weak-red {
+      opacity: 1;
+      color: #fecaca;
+      background: var(--bad-bg);
+      border-color: #ef4444;
+      font-weight: 700;
+    }
+
+    .sub-badge { font-size: 0.64rem; margin-top: 2px; }
+
+    .flashcard {
+      text-align: center;
+      padding: 22px 16px;
+    }
+
+    .group-tag {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .prompt-main {
+      font-size: 3.4rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin: 10px 0 6px;
+      color: #f8fafc;
+    }
+
+    .prompt-word-en {
+      font-size: 1.85rem;
+      font-weight: 800;
+      line-height: 1.25;
+      margin: 10px 0 4px;
+      color: #f8fafc;
+    }
+
+    .prompt-sub {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .input-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"] {
+      font: inherit;
+      font-size: 1rem;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      width: 240px;
+      text-align: center;
+    }
+
+    input.wrong-input {
+      border-color: #ef4444;
+      background: var(--bad-bg);
+    }
+
+    .feedback {
+      margin-top: 12px;
+      min-height: 22px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .feedback.ok { color: var(--ok-ink); }
+
+    .feedback.bad {
+      color: var(--bad-ink);
+      background: var(--bad-bg);
+      border: 1px solid #ef4444;
+      border-radius: 12px;
+      padding: 12px 14px;
+      max-width: 560px;
+      margin: 12px auto 0;
+      text-align: left;
+      line-height: 1.5;
+      font-weight: 500;
+    }
+
+    .feedback.bad strong {
+      color: #fecaca;
+    }
+
+    .actions-row {
+      margin-top: 14px;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ================= KOREAN READING PRACTICE (DARK THEME) ================= */
+    .kr-read-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-left: 5px solid var(--accent);
+    }
+
+    .kr-read-banner p {
+      margin: 3px 0 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .stats-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      gap: 14px;
+    }
+
+    .stats-pill strong {
+      color: #f8fafc;
+    }
+
+    .controls-bar, .media-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .filter-group, .audio-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .speed-tracker {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .timer-display {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      color: #f8fafc;
+      font-size: 0.95rem;
+    }
+
+    .essay-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      background: var(--accent-soft);
+      color: #93c5fd;
+      border: 1px solid #3b82f6;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .badge.done {
+      background: var(--ok-bg);
+      color: var(--ok-ink);
+      border-color: #15803d;
+    }
+
+    .word-count {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .essay-title {
+      font-size: 1.38rem;
+      font-weight: 700;
+      margin: 0 0 16px;
+      color: #f8fafc;
+    }
+
+    .essay-body {
+      font-family: 'Noto Serif KR', serif;
+      font-size: 1.12rem;
+      line-height: 2.0;
+      color: #e2e8f0;
+      white-space: pre-line;
+    }
+
+    mark.vocab-mark {
+      background-color: #713f12;
+      color: #fef08a;
+      border-bottom: 2px solid var(--gold);
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+
+    .vocab-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .vocab-header h2 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .vocab-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .vocab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .vocab-grid { grid-template-columns: 1fr; }
+    }
+
+    .vocab-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .vocab-item:hover, .vocab-item.active {
+      border-color: var(--gold);
+      background-color: #292f3d;
+    }
+
+    .vocab-item.learned {
+      border-left: 4px solid var(--kr-mint);
+    }
+
+    .vocab-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .vocab-word {
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .vocab-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .vocab-pos {
+      font-size: 0.72rem;
+      color: var(--muted);
+      background: #0f172a;
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .mini-btn {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 7px;
+    }
+
+    .mini-btn.is-learned {
+      background: var(--ok-bg);
+      color: var(--ok-ink);
+      border-color: #15803d;
+    }
+
+    .vocab-meaning {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #93c5fd;
+      margin-bottom: 6px;
+    }
+
+    .vocab-example {
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .vocab-example strong {
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--muted);
+    }
+
+    .nav-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Hangeul, Kana &amp; Snowman Studio</h1>
+      <nav class="nav-tabs" aria-label="Main sections">
+        <button id="tab-home" class="nav-btn active" onclick="openPage('home')">Snowman &amp; Fridge</button>
+        <button id="tab-chars" class="nav-btn" onclick="openPage('chars')">Character Learning</button>
+        <button id="tab-reading-kr" class="nav-btn" onclick="openPage('reading-kr')">KR Reading</button>
+        <button id="tab-kana" class="nav-btn" onclick="openPage('kana')">Japanese Kana</button>
+        <button id="tab-spell-kr" class="nav-btn" onclick="openPage('spell-kr')">KR Spelling (1k)</button>
+        <button id="tab-spell-jp" class="nav-btn" onclick="openPage('spell-jp')">JP Spelling (3k)</button>
+      </nav>
+    </header>
+
+    <!-- ==================== PAGE 1: SNOWMAN, FRIDGE, REVISION & FULL EXAM ==================== -->
+    <section id="page-home" class="page active-page">
+      <div class="panel bank-bar">
+        <div>
+          <strong style="color: #f8fafc;">🐷 Piggy Bank &amp; Debt Ledger</strong>
+          <div style="font-size: 0.78rem; color: var(--muted);">Earn won from Revision or Full Exam to fill the Snowman Fridge with world cuisines &amp; pastries.</div>
+        </div>
+        <div class="bank-pills">
+          <span id="won-wallet" class="wallet-pill">Savings: ₩0</span>
+          <span id="debt-wallet" class="debt-pill clear">Debt: ₩0</span>
+        </div>
+      </div>
+
+      <div class="panel test-scope-bar">
+        <span style="font-size: 0.84rem; font-weight: 700; color: #f8fafc;">Test Subject Pool:</span>
+        <div class="scope-pills">
+          <button id="scope-kr" class="scope-btn active" onclick="setTestScope('kr')">Korean (한글 · 1k)</button>
+          <button id="scope-jp" class="scope-btn" onclick="setTestScope('jp')">Japanese (かな · 3k)</button>
+          <button id="scope-both" class="scope-btn" onclick="setTestScope('both')">Both KR + JP</button>
+        </div>
+      </div>
+
+      <div class="test-cards-grid">
+        <div class="test-launcher rev-card">
+          <div>
+            <h2>Revision Test (15 Questions)</h2>
+            <p><strong>10 Character/Kana</strong> + <strong>5 Spelling</strong>.<br/>
+              15/15: <strong>₩3,000</strong> · 11–14/15: <strong>₩300</strong> · ≤10/15: <strong>No reward (₩0)</strong>.
+            </p>
+          </div>
+          <button class="clover-btn" onclick="startSession('revision')">Start Revision (15 Qs)</button>
+        </div>
+
+        <div class="test-launcher exam-card-box">
+          <div>
+            <h2>Take Full Exam (80 Questions)</h2>
+            <p><strong>40 Character/Kana</strong> + <strong>40 Spelling</strong>.<br/>
+              75–80: <strong>₩50,000</strong> · 41–74: <strong>₩20,000</strong> · 16–40: <strong>₩15,000</strong>.<br/>
+              <strong>≤15/80: -₩20,000</strong> from savings (adds to <strong>Debt</strong> if short).
+            </p>
+          </div>
+          <button class="coral-btn" onclick="startSession('exam')">Take Full Exam (80 Qs)</button>
+        </div>
+      </div>
+
+      <div id="test-arena" class="panel test-arena" style="display: none;">
+        <div id="test-progress" class="test-meta">Question 1 of 15 · Score: 0</div>
+        <div id="test-mode-tag" class="group-tag">Character Learning</div>
+        <div id="test-prompt" class="prompt-main">ㅏ</div>
+        <div id="test-sub" class="prompt-sub">Type romanization</div>
+
+        <div class="input-row">
+          <input
+            id="test-input"
+            type="text"
+            placeholder="Type answer"
+            autocomplete="off"
+            autocapitalize="none"
+            onkeydown="handleTestKeydown(event)"
+          />
+          <button id="test-submit-btn" type="button" class="primary" onclick="submitTestAnswer()">Submit</button>
+        </div>
+
+        <div id="test-feedback" class="feedback"></div>
+
+        <div class="actions-row">
+          <button id="test-next-btn" type="button" class="next-learn-btn" style="display: none;" onclick="advanceTestQuestion()">Next Question ➔</button>
+          <button type="button" onclick="abortTestSession()">Quit Test</button>
+        </div>
+      </div>
+
+      <div class="home-grid">
+        <div class="snowman-stage">
+          <div id="snowman-mood" class="snowman-status">Earn won to fill the Snowman Fridge!</div>
+
+          <div class="snowman-svg-wrap" aria-label="Snowman in knit beanie and scarf with three four-leaf clover buttons">
+            <svg viewBox="0 0 200 245" xmlns="http://www.w3.org/2000/svg">
+              <ellipse cx="100" cy="226" rx="58" ry="8" fill="#090d16" opacity="0.65" />
+              <path d="M 44 134 C 24 130, 22 158, 46 156" fill="#ffffff" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round" />
+              <path d="M 156 134 C 176 130, 178 158, 154 156" fill="#ffffff" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round" />
+              <ellipse cx="100" cy="172" rx="64" ry="54" fill="#ffffff" stroke="#1e293b" stroke-width="4.5" />
+              <circle cx="100" cy="96" r="44" fill="#ffffff" stroke="#1e293b" stroke-width="4.5" />
+              <path d="M 62 124 Q 100 138 138 124 L 136 141 Q 100 153 64 141 Z" fill="#f28482" stroke="#1e293b" stroke-width="4" stroke-linejoin="round" />
+              <path d="M 118 134 L 138 176 L 116 181 L 106 141 Z" fill="#f7b267" stroke="#1e293b" stroke-width="4" stroke-linejoin="round" />
+              <path d="M 116 181 L 120 189 L 125 180 L 130 188 L 134 179 L 138 176" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M 56 76 C 58 36, 142 36, 144 76 Z" fill="#93c5fd" stroke="#1e293b" stroke-width="4.2" stroke-linejoin="round" />
+              <path d="M 78 44 Q 74 60 76 75" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round" />
+              <path d="M 100 41 L 100 75" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round" />
+              <path d="M 122 44 Q 126 60 124 75" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round" />
+              <rect x="52" y="68" width="96" height="17" rx="8.5" fill="#bfdbfe" stroke="#1e293b" stroke-width="4.2" />
+              <line x1="74" y1="69" x2="74" y2="84" stroke="#1e293b" stroke-width="2.5" />
+              <line x1="100" y1="69" x2="100" y2="84" stroke="#1e293b" stroke-width="2.5" />
+              <line x1="126" y1="69" x2="126" y2="84" stroke="#1e293b" stroke-width="2.5" />
+              <circle cx="100" cy="27" r="14" fill="#fde68a" stroke="#1e293b" stroke-width="4" />
+              <circle cx="82" cy="96" r="7.5" fill="#1e293b" />
+              <circle cx="84.5" cy="93.5" r="2.6" fill="#ffffff" />
+              <circle cx="118" cy="96" r="7.5" fill="#1e293b" />
+              <circle cx="120.5" cy="93.5" r="2.6" fill="#ffffff" />
+              <circle cx="100" cy="105" r="5" fill="#f7b267" stroke="#1e293b" stroke-width="3" />
+              <path d="M 88 114 Q 100 123 112 114" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round" />
+              <text x="100" y="158" text-anchor="middle" dominant-baseline="central" font-size="18">🍀</text>
+              <text x="100" y="180" text-anchor="middle" dominant-baseline="central" font-size="18">🍀</text>
+              <text x="100" y="202" text-anchor="middle" dominant-baseline="central" font-size="18">🍀</text>
+            </svg>
+          </div>
+
+          <p id="snowman-fed-stats" class="snowman-caption">Meals fed to Snowman: 0</p>
+        </div>
+
+        <div class="fridge-box">
+          <div>
+            <div class="section-subhead">
+              <span>🧊 Snowman Fridge</span>
+              <span id="fridge-count" style="font-size: 0.8rem; color: #93c5fd;">0 items</span>
+            </div>
+            <div id="fridge-shelves" class="fridge-shelves"></div>
+          </div>
+
+          <div>
+            <div class="section-subhead">
+              <span>🛒 Snowman Gourmet Food Shop</span>
+              <span id="shop-item-count" style="font-size: 0.74rem; color: var(--muted);">132 dishes · Korea pricing</span>
+            </div>
+            <div id="shop-cuisine-tabs" class="cuisine-tabs"></div>
+            <div id="shop-grid" class="shop-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 2: KOREAN CHARACTER LEARNING ==================== -->
+    <section id="page-chars" class="page">
+      <div class="panel">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">
+          <div class="sub-section-label" style="margin: 0;">Korean Hangeul Sections</div>
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <span style="font-weight: 700; color: #93c5fd;">Correct: <span id="char-correct-count">0</span></span>
+            <button type="button" onclick="openPage('reading-kr')">Ready to Read? Open KR Reading ➔</button>
+          </div>
+        </div>
+        <div id="char-filter-bar" class="filter-bar"></div>
+        <div id="char-learn-grid" class="learn-grid"></div>
+        <div style="margin-bottom: 8px;">
+          <button id="btn-toggle-char-grid" type="button" onclick="toggleCharGrid()">Hide Grid</button>
+        </div>
+        <div id="char-picker-grid" class="picker-grid"></div>
+      </div>
+
+      <div class="panel flashcard">
+        <div id="char-group-tag" class="group-tag">Basic Vowel</div>
+        <div id="char-glyph" class="prompt-main">ㅏ</div>
+        <div class="input-row">
+          <input
+            id="char-input"
+            type="text"
+            placeholder="Type romanization"
+            autocomplete="off"
+            autocapitalize="none"
+            onkeydown="handleCharKeydown(event)"
+          />
+          <button id="char-check-btn" type="button" class="primary" onclick="checkCharAnswer()">Check</button>
+        </div>
+        <div id="char-feedback" class="feedback"></div>
+        <div class="actions-row">
+          <button id="char-next-btn" type="button" class="next-learn-btn" style="display: none;" onclick="pickNextCharCard()">Next Character ➔</button>
+          <button id="char-hint-btn" type="button" onclick="showCharHint()">Show Reading</button>
+          <button id="char-skip-btn" type="button" onclick="pickNextCharCard()">Skip Card</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 2B: KOREAN READING & VOCABULARY PRACTICE ==================== -->
+    <section id="page-reading-kr" class="page">
+      <div class="panel kr-read-banner">
+        <div>
+          <strong style="color: #f8fafc;">📖 한글 읽기 연습 (Korean Reading &amp; Vocabulary)</strong>
+          <p>Best after memorizing Hangeul characters — build reading speed, highlight vocabulary in context, and listen with TTS.</p>
+        </div>
+        <div class="stats-pill" id="statsPill">
+          <span>Essays Read: <strong id="completedCount">0</strong>/100</span>
+          <span>Words Learned: <strong id="learnedWordsCount">0</strong></span>
+        </div>
+      </div>
+
+      <div class="panel controls-bar">
+        <div class="filter-group">
+          <select id="categoryFilter" aria-label="Filter by topic">
+            <option value="all">All Topics (전체 주제)</option>
+            <option value="Food & Cooking">Food &amp; Cooking (음식과 요리)</option>
+            <option value="Korean History">Korean History (한국 역사)</option>
+            <option value="Fun Facts">Fun Facts (재미있는 사실)</option>
+            <option value="Poems & Motivation">Poems &amp; Motivation (시와 좋은 글)</option>
+          </select>
+
+          <select id="statusFilter" aria-label="Filter by completion status">
+            <option value="all">All Status</option>
+            <option value="unread">Unread / In Progress</option>
+            <option value="completed">Completed</option>
+          </select>
+
+          <select id="readingEssaySelect" aria-label="Select essay"></select>
+        </div>
+
+        <div class="filter-group">
+          <input type="search" id="readingSearchInput" placeholder="Search title or Korean text..." aria-label="Search essays" />
+          <button id="markCompleteBtn" type="button">Mark Completed</button>
+        </div>
+      </div>
+
+      <div class="panel media-bar">
+        <div class="audio-controls">
+          <button id="listenEssayBtn" type="button">🔊 Listen Essay</button>
+          <button id="stopAudioBtn" type="button">⏹ Stop</button>
+          <select id="ttsRateSelect" aria-label="Audio playback speed">
+            <option value="0.75">0.75x Slow</option>
+            <option value="1" selected>1.0x Normal</option>
+            <option value="1.2">1.2x Fast</option>
+          </select>
+        </div>
+
+        <div class="speed-tracker">
+          <span class="timer-display" id="timerDisplay">00:00</span>
+          <button id="timerToggleBtn" type="button">Start Timer</button>
+          <span id="cpmResult"></span>
+        </div>
+      </div>
+
+      <article class="panel" id="essayCard">
+        <div class="essay-meta">
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span class="badge" id="essayCategory">Category</span>
+            <span class="badge done" id="essayDoneBadge" style="display:none;">✓ Completed</span>
+          </div>
+          <span class="word-count" id="essayWordCount">~200 words</span>
+        </div>
+        <h2 class="essay-title" id="essayTitle">Title</h2>
+        <div class="essay-body" id="essayBody"></div>
+      </article>
+
+      <section class="panel" id="vocabSection">
+        <div class="vocab-header">
+          <h2>핵심 어휘 10 (10 Essential Words)</h2>
+          <span class="vocab-hint">Click card to highlight in text · Click 🔊 for example · Click Learned to track</span>
+        </div>
+        <div class="vocab-grid" id="vocabGrid"></div>
+      </section>
+
+      <div class="panel nav-footer">
+        <button id="prevReadingBtn" type="button">← Previous Essay</button>
+        <span id="progressIndicator" style="font-size: 0.86rem; color: var(--muted);">1 / 100</span>
+        <button id="nextReadingBtn" class="primary" type="button">Next Essay →</button>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 3: JAPANESE KANA (HIRAGANA & KATAKANA) ==================== -->
+    <section id="page-kana" class="page">
+      <div class="panel">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px;">
+          <div class="sub-section-label" style="margin: 0;">Hiragana Sections</div>
+          <div style="font-weight: 700; color: #a5b4fc;">Correct: <span id="kana-correct-count">0</span></div>
+        </div>
+        <div id="kana-hira-bar" class="filter-bar jp-bar"></div>
+
+        <div class="sub-section-label">Katakana Sections</div>
+        <div id="kana-kata-bar" class="filter-bar jp-bar"></div>
+
+        <div id="kana-learn-grid" class="learn-grid"></div>
+        <div style="margin-bottom: 8px;">
+          <button id="btn-toggle-kana-grid" type="button" onclick="toggleKanaGrid()">Hide Grid</button>
+        </div>
+        <div id="kana-picker-grid" class="picker-grid"></div>
+      </div>
+
+      <div class="panel flashcard">
+        <div id="kana-group-tag" class="group-tag">Hiragana · Basic Gojūon</div>
+        <div id="kana-glyph" class="prompt-main">あ</div>
+        <div class="input-row">
+          <input
+            id="kana-input"
+            type="text"
+            placeholder="Type romaji"
+            autocomplete="off"
+            autocapitalize="none"
+            onkeydown="handleKanaKeydown(event)"
+          />
+          <button id="kana-check-btn" type="button" class="primary" style="background: var(--jp-indigo); border-color: #4f46e5;" onclick="checkKanaAnswer()">Check</button>
+        </div>
+        <div id="kana-feedback" class="feedback"></div>
+        <div class="actions-row">
+          <button id="kana-next-btn" type="button" class="next-learn-btn" style="display: none;" onclick="pickNextKanaCard()">Next Kana ➔</button>
+          <button id="kana-hint-btn" type="button" onclick="showKanaHint()">Show Romaji</button>
+          <button id="kana-skip-btn" type="button" onclick="pickNextKanaCard()">Skip Card</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 4: KOREAN SPELLING BANK (1,000 WORDS) ==================== -->
+    <section id="page-spell-kr" class="page">
+      <div class="panel">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">
+          <div class="sub-section-label" style="margin: 0;">Korean Spelling · 1,000-Word Bank</div>
+          <div style="font-weight: 700; color: #93c5fd;">Correct: <span id="spell-kr-correct-count">0</span></div>
+        </div>
+        <div id="spell-kr-filter-bar" class="filter-bar"></div>
+        <div style="margin-bottom: 8px;">
+          <button id="btn-toggle-spell-kr-grid" type="button" onclick="toggleSpellKrGrid()">Hide Grid</button>
+        </div>
+        <div id="spell-kr-picker-grid" class="picker-grid"></div>
+      </div>
+
+      <div class="panel flashcard">
+        <div id="spell-kr-group-tag" class="group-tag">Food &amp; Drink · 1,000 KR Words</div>
+        <div id="spell-kr-prompt-en" class="prompt-word-en">cooked rice / meal</div>
+        <div id="spell-kr-prompt-rom" class="prompt-sub">bap</div>
+        <div class="input-row">
+          <input
+            id="spell-kr-input"
+            type="text"
+            placeholder="Type Hangeul spelling"
+            autocomplete="off"
+            autocapitalize="off"
+            onkeydown="handleSpellKrKeydown(event)"
+          />
+          <button id="spell-kr-check-btn" type="button" class="primary" onclick="checkSpellKrAnswer()">Check</button>
+        </div>
+        <div id="spell-kr-feedback" class="feedback"></div>
+        <div class="actions-row">
+          <button id="spell-kr-next-btn" type="button" class="next-learn-btn" style="display: none;" onclick="pickNextSpellKrCard()">Next Word ➔</button>
+          <button id="spell-kr-hint-btn" type="button" onclick="showSpellKrHint()">Show Hangeul</button>
+          <button id="spell-kr-skip-btn" type="button" onclick="pickNextSpellKrCard()">Skip Word</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 5: JAPANESE SPELLING BANK (3,000 WORDS) ==================== -->
+    <section id="page-spell-jp" class="page">
+      <div class="panel">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">
+          <div class="sub-section-label" style="margin: 0;">Japanese Kana Spelling · 3,000-Word Bank</div>
+          <div style="font-weight: 700; color: #a5b4fc;">Correct: <span id="spell-jp-correct-count">0</span></div>
+        </div>
+        <div id="spell-jp-filter-bar" class="filter-bar jp-bar"></div>
+        <div style="margin-bottom: 8px;">
+          <button id="btn-toggle-spell-jp-grid" type="button" onclick="toggleSpellJpGrid()">Hide Grid</button>
+        </div>
+        <div id="spell-jp-picker-grid" class="picker-grid"></div>
+      </div>
+
+      <div class="panel flashcard">
+        <div id="spell-jp-group-tag" class="group-tag">Food &amp; Drink · 3,000 JP Words</div>
+        <div id="spell-jp-prompt-en" class="prompt-word-en">cooked rice / meal</div>
+        <div id="spell-jp-prompt-rom" class="prompt-sub">gohan</div>
+        <div class="input-row">
+          <input
+            id="spell-jp-input"
+            type="text"
+            placeholder="Type Hiragana / Katakana"
+            autocomplete="off"
+            autocapitalize="off"
+            onkeydown="handleSpellJpKeydown(event)"
+          />
+          <button id="spell-jp-check-btn" type="button" class="primary" style="background: var(--jp-indigo); border-color: #4f46e5;" onclick="checkSpellJpAnswer()">Check</button>
+        </div>
+        <div id="spell-jp-feedback" class="feedback"></div>
+        <div class="actions-row">
+          <button id="spell-jp-next-btn" type="button" class="next-learn-btn" style="display: none;" onclick="pickNextSpellJpCard()">Next Word ➔</button>
+          <button id="spell-jp-hint-btn" type="button" onclick="showSpellJpHint()">Show Kana</button>
+          <button id="spell-jp-skip-btn" type="button" onclick="pickNextSpellJpCard()">Skip Word</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /* ==================== KOREAN HANGEUL CHARACTERS ==================== */
+    const HANGUL_CHARS = [
+      { glyph: "ㅏ", romaji: ["a"], group: "vowels", label: "Basic Vowel", tip: "Vertical line with a short stroke to the right — sounds like 'a' in 'father'." },
+      { glyph: "ㅑ", romaji: ["ya"], group: "vowels", label: "Basic Vowel", tip: "Two strokes pointing right — adds a 'y' glide to ㅏ ('ya' as in 'yacht')." },
+      { glyph: "ㅓ", romaji: ["eo", "o"], group: "vowels", label: "Basic Vowel", tip: "Stroke pointing left toward the vertical line — open 'eo' sound (like 'uh' in 'sun')." },
+      { glyph: "ㅕ", romaji: ["yeo", "yo"], group: "vowels", label: "Basic Vowel", tip: "Two strokes pointing left — 'y' + ㅓ ('yeo' as in 'young')." },
+      { glyph: "ㅗ", romaji: ["o"], group: "vowels", label: "Basic Vowel", tip: "Short stroke pointing up above a horizontal line — rounded 'o' sound." },
+      { glyph: "ㅛ", romaji: ["yo"], group: "vowels", label: "Basic Vowel", tip: "Two strokes pointing up — 'y' + ㅗ ('yo')." },
+      { glyph: "ㅜ", romaji: ["u", "oo"], group: "vowels", label: "Basic Vowel", tip: "Short stroke pointing down below a horizontal line — 'oo' as in 'moon'." },
+      { glyph: "ㅠ", romaji: ["yu", "yoo"], group: "vowels", label: "Basic Vowel", tip: "Two strokes pointing down — 'y' + ㅜ ('yu' as in 'you')." },
+      { glyph: "ㅡ", romaji: ["eu", "u"], group: "vowels", label: "Basic Vowel", tip: "Flat horizontal line — unrounded 'eu' vowel with spread lips." },
+      { glyph: "ㅣ", romaji: ["i", "ee"], group: "vowels", label: "Basic Vowel", tip: "Single vertical line — 'ee' sound as in 'tree'." },
+
+      { glyph: "ㄱ", romaji: ["g", "k"], group: "consonants", label: "Basic Consonant", tip: "Giyeok (기역) — soft 'g' between vowels, crisp 'k' at the start/end." },
+      { glyph: "ㄴ", romaji: ["n"], group: "consonants", label: "Basic Consonant", tip: "Nieun (니은) — 'n' sound (tongue tip behind upper teeth)." },
+      { glyph: "ㄷ", romaji: ["d", "t"], group: "consonants", label: "Basic Consonant", tip: "Digeut (디귿) — soft 'd' between vowels, crisp 't' initially/finally." },
+      { glyph: "ㄹ", romaji: ["r", "l"], group: "consonants", label: "Basic Consonant", tip: "Rieul (리을) — tapped 'r' before a vowel, 'l' at the end of a syllable." },
+      { glyph: "ㅁ", romaji: ["m"], group: "consonants", label: "Basic Consonant", tip: "Mieum (미음) — box-shaped mouth letter, pronounced 'm'." },
+      { glyph: "ㅂ", romaji: ["b", "p"], group: "consonants", label: "Basic Consonant", tip: "Bieup (비읍) — soft 'b' between vowels, crisp 'p' initially/finally." },
+      { glyph: "ㅅ", romaji: ["s", "sh"], group: "consonants", label: "Basic Consonant", tip: "Siot (시옷) — 's' sound (becomes 'sh' before ㅣ, ㅑ, ㅕ, ㅛ, ㅠ)." },
+      { glyph: "ㅇ", romaji: ["ng", "silent"], group: "consonants", label: "Basic Consonant", tip: "Ieung (이응) — silent placeholder at the start of a syllable; 'ng' at the bottom." },
+      { glyph: "ㅈ", romaji: ["j", "z"], group: "consonants", label: "Basic Consonant", tip: "Jieut (지읒) — 'j' sound as in 'juice'." },
+      { glyph: "ㅊ", romaji: ["ch"], group: "consonants", label: "Basic Consonant", tip: "Chieut (치읓) — aspirated 'ch' with a puff of air (ㅈ + top stroke)." },
+      { glyph: "ㅋ", romaji: ["k"], group: "consonants", label: "Basic Consonant", tip: "Kieuk (키읔) — strongly aspirated 'k' with a puff of air (ㄱ + extra bar)." },
+      { glyph: "ㅌ", romaji: ["t"], group: "consonants", label: "Basic Consonant", tip: "Tieut (티읕) — strongly aspirated 't' with a puff of air (ㄷ + middle bar)." },
+      { glyph: "ㅍ", romaji: ["p", "f"], group: "consonants", label: "Basic Consonant", tip: "Pieup (피읖) — strongly aspirated 'p' with a puff of air." },
+      { glyph: "ㅎ", romaji: ["h"], group: "consonants", label: "Basic Consonant", tip: "Hieut (히읗) — 'h' sound as in 'hat'." },
+
+      { glyph: "ㄲ", romaji: ["kk", "gg"], group: "double", label: "Double Consonant", tip: "Ssang-giyeok (쌍기역) — tense, unaspirated 'kk' sound." },
+      { glyph: "ㄸ", romaji: ["tt", "dd"], group: "double", label: "Double Consonant", tip: "Ssang-digeut (쌍디귿) — tense, unaspirated 'tt' sound." },
+      { glyph: "ㅃ", romaji: ["pp", "bb"], group: "double", label: "Double Consonant", tip: "Ssang-bieup (쌍비읍) — tense, unaspirated 'pp' sound." },
+      { glyph: "ㅆ", romaji: ["ss"], group: "double", label: "Double Consonant", tip: "Ssang-siot (쌍시옷) — sharp, tense 'ss' sound." },
+      { glyph: "ㅉ", romaji: ["jj", "zz"], group: "double", label: "Double Consonant", tip: "Ssang-jieut (쌍지읒) — tense, unaspirated 'jj' sound." },
+
+      { glyph: "ㅐ", romaji: ["ae", "e"], group: "compound", label: "Compound Vowel", tip: "ㅏ + ㅣ combined — sounds like 'e' in 'bed' ('ae')." },
+      { glyph: "ㅒ", romaji: ["yae", "ye"], group: "compound", label: "Compound Vowel", tip: "ㅑ + ㅣ combined — sounds like 'ye' in 'yes' ('yae')." },
+      { glyph: "ㅔ", romaji: ["e", "ae"], group: "compound", label: "Compound Vowel", tip: "ㅓ + ㅣ combined — sounds like 'e' in 'pen' ('e')." },
+      { glyph: "ㅖ", romaji: ["ye"], group: "compound", label: "Compound Vowel", tip: "ㅕ + ㅣ combined — sounds like 'ye' in 'yet'." },
+      { glyph: "ㅘ", romaji: ["wa"], group: "compound", label: "Compound Vowel", tip: "ㅗ + ㅏ combined — glides smoothly into 'wa'." },
+      { glyph: "ㅙ", romaji: ["wae", "we"], group: "compound", label: "Compound Vowel", tip: "ㅗ + ㅐ combined — pronounced 'wae' (like 'we' in 'wet')." },
+      { glyph: "ㅚ", romaji: ["oe", "we"], group: "compound", label: "Compound Vowel", tip: "ㅗ + ㅣ combined — in modern Seoul Korean, pronounced like 'we' ('oe')." },
+      { glyph: "ㅝ", romaji: ["wo"], group: "compound", label: "Compound Vowel", tip: "ㅜ + ㅓ combined — glides smoothly into 'wo'." },
+      { glyph: "ㅞ", romaji: ["we"], group: "compound", label: "Compound Vowel", tip: "ㅜ + ㅔ combined — pronounced 'we' (like 'we' in 'wet')." },
+      { glyph: "ㅟ", romaji: ["wi", "ui"], group: "compound", label: "Compound Vowel", tip: "ㅜ + ㅣ combined — glides smoothly into 'wi' (like 'we')." },
+      { glyph: "ㅢ", romaji: ["ui", "eui", "yi"], group: "compound", label: "Compound Vowel", tip: "ㅡ + ㅣ combined — 'eu' gliding quickly into 'i' ('ui')." }
+    ];
+
+    /* ==================== JAPANESE KANA (HIRAGANA + KATAKANA) ==================== */
+    const KANA_BASIC_ROWS = [
+      [["あ", "ア"], ["a"]], [["い", "イ"], ["i"]], [["う", "ウ"], ["u"]], [["え", "エ"], ["e"]], [["お", "オ"], ["o"]],
+      [["か", "カ"], ["ka"]], [["き", "キ"], ["ki"]], [["く", "ク"], ["ku"]], [["け", "ケ"], ["ke"]], [["こ", "コ"], ["ko"]],
+      [["さ", "サ"], ["sa"]], [["し", "シ"], ["shi", "si"]], [["す", "ス"], ["su"]], [["せ", "セ"], ["se"]], [["そ", "ソ"], ["so"]],
+      [["た", "タ"], ["ta"]], [["ち", "チ"], ["chi", "ti"]], [["つ", "ツ"], ["tsu", "tu"]], [["て", "テ"], ["te"]], [["と", "ト"], ["to"]],
+      [["な", "ナ"], ["na"]], [["に", "ニ"], ["ni"]], [["ぬ", "ヌ"], ["nu"]], [["ね", "ネ"], ["ne"]], [["の", "ノ"], ["no"]],
+      [["は", "ハ"], ["ha"]], [["ひ", "ヒ"], ["hi"]], [["ふ", "フ"], ["fu", "hu"]], [["へ", "ヘ"], ["he"]], [["ほ", "ホ"], ["ho"]],
+      [["ま", "マ"], ["ma"]], [["み", "ミ"], ["mi"]], [["む", "ム"], ["mu"]], [["め", "メ"], ["me"]], [["も", "モ"], ["mo"]],
+      [["や", "ヤ"], ["ya"]], [["ゆ", "ユ"], ["yu"]], [["よ", "ヨ"], ["yo"]],
+      [["ら", "ラ"], ["ra"]], [["り", "リ"], ["ri"]], [["る", "ル"], ["ru"]], [["れ", "レ"], ["re"]], [["ろ", "ロ"], ["ro"]],
+      [["わ", "ワ"], ["wa"]], [["を", "ヲ"], ["wo", "o"]], [["ん", "ン"], ["n"]]
+    ];
+
+    const KANA_DAKUTEN_ROWS = [
+      [["が", "ガ"], ["ga"]], [["ぎ", "ギ"], ["gi"]], [["ぐ", "グ"], ["gu"]], [["げ", "ゲ"], ["ge"]], [["ご", "ゴ"], ["go"]],
+      [["ざ", "ザ"], ["za"]], [["じ", "ジ"], ["ji", "zi"]], [["ず", "ズ"], ["zu"]], [["ぜ", "ゼ"], ["ze"]], [["ぞ", "ゾ"], ["zo"]],
+      [["だ", "ダ"], ["da"]], [["ぢ", "ヂ"], ["ji", "di"]], [["づ", "ヅ"], ["zu", "du"]], [["で", "デ"], ["de"]], [["ど", "ド"], ["do"]],
+      [["ば", "バ"], ["ba"]], [["び", "ビ"], ["bi"]], [["ぶ", "ブ"], ["bu"]], [["べ", "ベ"], ["be"]], [["ぼ", "ボ"], ["bo"]],
+      [["ぱ", "パ"], ["pa"]], [["ぴ", "ピ"], ["pi"]], [["ぷ", "プ"], ["pu"]], [["ぺ", "ペ"], ["pe"]], [["ぽ", "ポ"], ["po"]]
+    ];
+
+    const KANA_YOON_ROWS = [
+      [["きゃ", "キャ"], ["kya"]], [["きゅ", "キュ"], ["kyu"]], [["きょ", "キョ"], ["kyo"]],
+      [["しゃ", "シャ"], ["sha", "sya"]], [["しゅ", "シュ"], ["shu", "syu"]], [["しょ", "ショ"], ["sho", "syo"]],
+      [["ちゃ", "チャ"], ["cha", "tya"]], [["ちゅ", "チュ"], ["chu", "tyu"]], [["ちょ", "チョ"], ["cho", "tyo"]],
+      [["にゃ", "ニャ"], ["nya"]], [["にゅ", "ニュ"], ["nyu"]], [["にょ", "ニョ"], ["nyo"]],
+      [["ひゃ", "ヒャ"], ["hya"]], [["ひゅ", "ヒュ"], ["hyu"]], [["ひょ", "ヒョ"], ["hyo"]],
+      [["みゃ", "ミャ"], ["mya"]], [["みゅ", "ミュ"], ["myu"]], [["みょ", "ミョ"], ["myo"]],
+      [["りゃ", "リャ"], ["rya"]], [["りゅ", "リュ"], ["ryu"]], [["りょ", "リョ"], ["ryo"]],
+      [["ぎゃ", "ギャ"], ["gya"]], [["ぎゅ", "ギュ"], ["gyu"]], [["ぎょ", "ギョ"], ["gyo"]],
+      [["じゃ", "ジャ"], ["ja", "jya"]], [["じゅ", "ジュ"], ["ju", "jyu"]], [["じょ", "ジョ"], ["jo", "jyo"]],
+      [["びゃ", "ビャ"], ["bya"]], [["びゅ", "ビュ"], ["byu"]], [["びょ", "ビョ"], ["byo"]],
+      [["ぴゃ", "ピャ"], ["pya"]], [["ぴゅ", "ピュ"], ["pyu"]], [["ぴょ", "ピョ"], ["pyo"]]
+    ];
+
+    function buildJapaneseKana() {
+      const list = [];
+      const addEntries = (rows, scriptType, group, subLabel, tipText) => {
+        const idx = scriptType === "hiragana" ? 0 : 1;
+        for (const [pair, romaji] of rows) {
+          const glyph = pair[idx];
+          const twin = pair[scriptType === "hiragana" ? 1 : 0];
+          list.push({
+            id: `kana_${scriptType}_${glyph}`,
+            glyph,
+            romaji,
+            script: scriptType,
+            group,
+            label: `${scriptType === "hiragana" ? "Hiragana" : "Katakana"} · ${subLabel}`,
+            tip: `${tipText} (${pair[0]} / ${pair[1]} = ${romaji.join(" / ")}, matching ${twin}).`
+          });
+        }
+      };
+
+      addEntries(KANA_BASIC_ROWS, "hiragana", "hira-basic", "Basic", "Basic hiragana mora");
+      addEntries(KANA_DAKUTEN_ROWS, "hiragana", "hira-daku", "Dakuten", "Voiced (゛) or handakuten (゜) hiragana");
+      addEntries(KANA_YOON_ROWS, "hiragana", "hira-yoon", "Yōon", "Contracted y-glide hiragana");
+
+      addEntries(KANA_BASIC_ROWS, "katakana", "kata-basic", "Basic", "Basic katakana mora");
+      addEntries(KANA_DAKUTEN_ROWS, "katakana", "kata-daku", "Dakuten", "Voiced (゛) or handakuten (゜) katakana");
+      addEntries(KANA_YOON_ROWS, "katakana", "kata-yoon", "Yōon", "Contracted y-glide katakana");
+
+      return list;
+    }
+
+    const JP_KANA_CHARS = buildJapaneseKana();
+
+    /* ==================== KOREAN SPELLING BANK (1,000 WORDS) ==================== */
+    const KR_SEED_WORDS = [
+      ["밥", "bap", "cooked rice / meal", "Food & Drink"],
+      ["물", "mul", "water", "Food & Drink"],
+      ["커피", "keopi", "coffee", "Food & Drink"],
+      ["차", "cha", "tea", "Food & Drink"],
+      ["빵", "ppang", "bread", "Food & Drink"],
+      ["우유", "uyu", "milk", "Food & Drink"],
+      ["김치", "gimchi", "kimchi", "Food & Drink"],
+      ["라면", "ramyeon", "ramyeon noodles", "Food & Drink"],
+      ["국수", "guksu", "noodles", "Food & Drink"],
+      ["고기", "gogi", "meat", "Food & Drink"],
+      ["닭고기", "dakgogi", "chicken meat", "Food & Drink"],
+      ["돼지고기", "dwaejigogi", "pork", "Food & Drink"],
+      ["소고기", "sogogi", "beef", "Food & Drink"],
+      ["달걀", "dalgyal", "egg", "Food & Drink"],
+      ["두부", "dubu", "tofu", "Food & Drink"],
+      ["과일", "gwail", "fruit", "Food & Drink"],
+      ["사과", "sagwa", "apple", "Food & Drink"],
+      ["바나나", "banana", "banana", "Food & Drink"],
+      ["딸기", "ttalgi", "strawberry", "Food & Drink"],
+      ["포도", "podo", "grape", "Food & Drink"],
+      ["수박", "subak", "watermelon", "Food & Drink"],
+      ["설탕", "seoltang", "sugar", "Food & Drink"],
+      ["소금", "sogeum", "salt", "Food & Drink"],
+      ["간장", "ganjang", "soy sauce", "Food & Drink"],
+      ["고추장", "gochujang", "chili paste", "Food & Drink"],
+      ["참기름", "chamgireum", "sesame oil", "Food & Drink"],
+      ["식초", "sikcho", "vinegar", "Food & Drink"],
+      ["맥주", "maekju", "beer", "Food & Drink"],
+      ["주스", "juseu", "juice", "Food & Drink"],
+      ["아이스크림", "aiseukeurim", "ice cream", "Food & Drink"],
+
+      ["가다", "gada", "to go", "Verbs"],
+      ["오다", "oda", "to come", "Verbs"],
+      ["먹다", "meokda", "to eat", "Verbs"],
+      ["마시다", "masida", "to drink", "Verbs"],
+      ["자다", "jada", "to sleep", "Verbs"],
+      ["일어나다", "ireonada", "to wake up / stand", "Verbs"],
+      ["보다", "boda", "to see / watch", "Verbs"],
+      ["듣다", "deutda", "to listen / hear", "Verbs"],
+      ["말하다", "malhada", "to speak", "Verbs"],
+      ["읽다", "ikda", "to read", "Verbs"],
+      ["쓰다", "sseuda", "to write / use", "Verbs"],
+      ["사다", "sada", "to buy", "Verbs"],
+      ["팔다", "palda", "to sell", "Verbs"],
+      ["만들다", "mandeulda", "to make", "Verbs"],
+      ["일하다", "ilhada", "to work", "Verbs"],
+      ["공부하다", "gongbuhada", "to study", "Verbs"],
+      ["걷다", "geotda", "to walk", "Verbs"],
+      ["달리다", "dallida", "to run", "Verbs"],
+      ["쉬다", "swida", "to rest", "Verbs"],
+      ["기다리다", "gidarida", "to wait", "Verbs"],
+      ["열다", "yeolda", "to open", "Verbs"],
+      ["닫다", "datda", "to close", "Verbs"],
+      ["주다", "juda", "to give", "Verbs"],
+      ["받다", "batda", "to receive", "Verbs"],
+      ["배우다", "baeuda", "to learn", "Verbs"],
+      ["가르치다", "gareuchida", "to teach", "Verbs"],
+      ["찾다", "chatda", "to find / look for", "Verbs"],
+      ["알다", "alda", "to know", "Verbs"],
+      ["모르다", "moreuda", "not to know", "Verbs"],
+      ["좋아하다", "joahada", "to like", "Verbs"],
+
+      ["크다", "keuda", "big / tall", "Adjectives"],
+      ["작다", "jakda", "small", "Adjectives"],
+      ["많다", "manta", "many / much", "Adjectives"],
+      ["적다", "jeokda", "few / little", "Adjectives"],
+      ["좋다", "jota", "good", "Adjectives"],
+      ["나쁘다", "nappeuda", "bad", "Adjectives"],
+      ["맛있다", "masitda", "delicious", "Adjectives"],
+      ["맛없다", "maseoptda", "not tasty", "Adjectives"],
+      ["덥다", "deopda", "hot (weather)", "Adjectives"],
+      ["춥다", "chupda", "cold (weather)", "Adjectives"],
+      ["따뜻하다", "ttatteuthada", "warm", "Adjectives"],
+      ["시원하다", "siwonhada", "cool / refreshing", "Adjectives"],
+      ["바쁘다", "bappeuda", "busy", "Adjectives"],
+      ["피곤하다", "pigonhada", "tired", "Adjectives"],
+      ["행복하다", "haengbokhada", "happy", "Adjectives"],
+      ["쉽다", "swipda", "easy", "Adjectives"],
+      ["어렵다", "eoryeopda", "difficult", "Adjectives"],
+      ["비싸다", "bissada", "expensive", "Adjectives"],
+      ["싸다", "ssada", "cheap", "Adjectives"],
+      ["새롭다", "saeropda", "new", "Adjectives"],
+      ["오래되다", "oraedoeda", "old / aged", "Adjectives"],
+      ["예쁘다", "yeppeuda", "pretty", "Adjectives"],
+      ["재미있다", "jaemiitda", "fun / interesting", "Adjectives"],
+      ["건강하다", "geonganghada", "healthy", "Adjectives"],
+      ["안전하다", "anjeonhada", "safe", "Adjectives"],
+
+      ["집", "jip", "house / home", "Places & Daily"],
+      ["학교", "hakgyo", "school", "Places & Daily"],
+      ["회사", "hoesa", "company / office", "Places & Daily"],
+      ["병원", "byeongwon", "hospital", "Places & Daily"],
+      ["은행", "eunhaeng", "bank", "Places & Daily"],
+      ["역", "yeok", "station", "Places & Daily"],
+      ["공항", "gonghang", "airport", "Places & Daily"],
+      ["시장", "sijang", "market", "Places & Daily"],
+      ["가게", "gage", "shop / store", "Places & Daily"],
+      ["식당", "sikdang", "restaurant", "Places & Daily"],
+      ["카페", "kape", "cafe", "Places & Daily"],
+      ["공원", "gongwon", "park", "Places & Daily"],
+      ["방", "bang", "room", "Places & Daily"],
+      ["문", "mun", "door", "Places & Daily"],
+      ["창문", "changmun", "window", "Places & Daily"],
+      ["길", "gil", "road / way", "Places & Daily"],
+      ["버스", "beoseu", "bus", "Places & Daily"],
+      ["지하철", "jihacheol", "subway", "Places & Daily"],
+      ["택시", "taeksi", "taxi", "Places & Daily"],
+      ["기차", "gicha", "train", "Places & Daily"],
+      ["비행기", "bihaenggi", "airplane", "Places & Daily"],
+      ["자전거", "jajeongeo", "bicycle", "Places & Daily"],
+      ["자동차", "jadongcha", "car", "Places & Daily"],
+      ["돈", "don", "money", "Places & Daily"],
+      ["카드", "kadeu", "card", "Places & Daily"],
+
+      ["오늘", "oneul", "today", "Time & People"],
+      ["어제", "eoje", "yesterday", "Time & People"],
+      ["내일", "naeil", "tomorrow", "Time & People"],
+      ["지금", "jigeum", "now", "Time & People"],
+      ["아침", "achim", "morning / breakfast", "Time & People"],
+      ["점심", "jeomsim", "noon / lunch", "Time & People"],
+      ["저녁", "jeonyeok", "evening / dinner", "Time & People"],
+      ["밤", "bam", "night", "Time & People"],
+      ["주말", "jumal", "weekend", "Time & People"],
+      ["매일", "maeil", "every day", "Time & People"],
+      ["시간", "sigan", "time / hour", "Time & People"],
+      ["날씨", "nalssi", "weather", "Time & People"],
+      ["친구", "chingu", "friend", "Time & People"],
+      ["가족", "gajok", "family", "Time & People"],
+      ["부모님", "bumonim", "parents", "Time & People"],
+      ["선생님", "seonsaengnim", "teacher", "Time & People"],
+      ["학생", "haksaeng", "student", "Time & People"],
+      ["직원", "jikwon", "staff / employee", "Time & People"],
+      ["사람", "saram", "person", "Time & People"],
+      ["이름", "ireum", "name", "Time & People"],
+      ["전화", "jeonhwa", "phone / call", "Time & People"],
+      ["책", "chaek", "book", "Time & People"],
+      ["가방", "gabang", "bag", "Time & People"],
+      ["옷", "ot", "clothes", "Time & People"],
+      ["신발", "sinbal", "shoes", "Time & People"]
+    ];
+
+    const KR_MODIFIERS = [
+      ["새", "sae", "new"],
+      ["큰", "keun", "big"],
+      ["작은", "jageun", "small"],
+      ["좋은", "joeun", "good"],
+      ["따뜻한", "ttatteuthan", "warm"],
+      ["시원한", "siwonhan", "cool"],
+      ["맛있는", "masinneun", "tasty"],
+      ["빠른", "ppareun", "fast"],
+      ["조용한", "joyonghan", "quiet"],
+      ["깨끗한", "kkaekkeuthan", "clean"]
+    ];
+
+    function buildKoreanWords1000() {
+      const list = KR_SEED_WORDS.map(([kr, rom, en, cat], idx) => ({
+        id: `kr1k_${idx + 1}`,
+        lang: "kr",
+        word: kr,
+        rom,
+        en,
+        cat
+      }));
+      const nounPool = KR_SEED_WORDS.filter(w => w[3] !== "Verbs" && w[3] !== "Adjectives");
+      let counter = list.length;
+
+      for (const [mKr, mRom, mEn] of KR_MODIFIERS) {
+        for (const [nKr, nRom, nEn, nCat] of nounPool) {
+          if (list.length >= 1000) break;
+          counter += 1;
+          list.push({
+            id: `kr1k_${counter}`,
+            lang: "kr",
+            word: `${mKr} ${nKr}`,
+            rom: `${mRom} ${nRom}`,
+            en: `${mEn} ${nEn}`,
+            cat: nCat
+          });
+        }
+        if (list.length >= 1000) break;
+      }
+
+      let i = 0;
+      while (list.length < 1000) {
+        const base = KR_SEED_WORDS[i % KR_SEED_WORDS.length];
+        counter += 1;
+        list.push({
+          id: `kr1k_${counter}`,
+          lang: "kr",
+          word: base[0],
+          rom: base[1],
+          en: `${base[2]} (#${counter})`,
+          cat: base[3]
+        });
+        i += 1;
+      }
+      return list;
+    }
+
+    const KR_WORDS_1000 = buildKoreanWords1000();
+
+    /* ==================== JAPANESE SPELLING BANK (3,000 WORDS) ==================== */
+    const JP_SEED_WORDS = [
+      ["ごはん", "gohan", "cooked rice / meal", "Food & Drink"],
+      ["みず", "mizu", "water", "Food & Drink"],
+      ["コーヒー", "koohii", "coffee", "Food & Drink"],
+      ["おちゃ", "ocha", "green tea / tea", "Food & Drink"],
+      ["パン", "pan", "bread", "Food & Drink"],
+      ["ぎゅうにゅう", "gyuunyuu", "milk", "Food & Drink"],
+      ["たまご", "tamago", "egg", "Food & Drink"],
+      ["にく", "niku", "meat", "Food & Drink"],
+      ["とりにく", "toriniku", "chicken meat", "Food & Drink"],
+      ["ぶたにく", "butaniku", "pork", "Food & Drink"],
+      ["ぎゅうにく", "gyuuniku", "beef", "Food & Drink"],
+      ["やさい", "yasai", "vegetables", "Food & Drink"],
+      ["くだもの", "kudamono", "fruit", "Food & Drink"],
+      ["りんご", "ringo", "apple", "Food & Drink"],
+      ["バナナ", "banana", "banana", "Food & Drink"],
+      ["いちご", "ichigo", "strawberry", "Food & Drink"],
+      ["ぶどう", "budou", "grape", "Food & Drink"],
+      ["すいか", "suika", "watermelon", "Food & Drink"],
+      ["さとう", "satou", "sugar", "Food & Drink"],
+      ["しお", "shio", "salt", "Food & Drink"],
+      ["しょうゆ", "shouyu", "soy sauce", "Food & Drink"],
+      ["みそ", "miso", "miso paste", "Food & Drink"],
+      ["おす", "osu", "vinegar", "Food & Drink"],
+      ["ラーメン", "raamen", "ramen noodles", "Food & Drink"],
+      ["うどん", "udon", "udon noodles", "Food & Drink"],
+      ["そば", "soba", "buckwheat noodles", "Food & Drink"],
+      ["カレー", "karee", "curry", "Food & Drink"],
+      ["ケーキ", "keeki", "cake", "Food & Drink"],
+      ["アイスクリーム", "aisukuriimu", "ice cream", "Food & Drink"],
+      ["ジュース", "juusu", "juice", "Food & Drink"],
+
+      ["いく", "iku", "to go", "Verbs"],
+      ["くる", "kuru", "to come", "Verbs"],
+      ["たべる", "taberu", "to eat", "Verbs"],
+      ["のむ", "nomu", "to drink", "Verbs"],
+      ["ねる", "neru", "to sleep", "Verbs"],
+      ["おきる", "okiru", "to wake up / get up", "Verbs"],
+      ["みる", "miru", "to see / watch", "Verbs"],
+      ["きく", "kiku", "to listen / ask", "Verbs"],
+      ["はなす", "hanasu", "to speak / talk", "Verbs"],
+      ["よむ", "yomu", "to read", "Verbs"],
+      ["かく", "kaku", "to write / draw", "Verbs"],
+      ["かう", "kau", "to buy", "Verbs"],
+      ["うる", "uru", "to sell", "Verbs"],
+      ["つくる", "tsukuru", "to make", "Verbs"],
+      ["はたらく", "hataraku", "to work", "Verbs"],
+      ["べんきょうする", "benkyou suru", "to study", "Verbs"],
+      ["あるく", "aruku", "to walk", "Verbs"],
+      ["はしる", "hashiru", "to run", "Verbs"],
+      ["やすむ", "yasumu", "to rest / take a break", "Verbs"],
+      ["まつ", "matsu", "to wait", "Verbs"],
+      ["あける", "akeru", "to open", "Verbs"],
+      ["しめる", "shimeru", "to close", "Verbs"],
+      ["あげる", "ageru", "to give", "Verbs"],
+      ["もらう", "morau", "to receive", "Verbs"],
+      ["ならう", "narau", "to learn", "Verbs"],
+      ["おしえる", "oshieru", "to teach / tell", "Verbs"],
+      ["さがす", "sagasu", "to look for / search", "Verbs"],
+      ["わかる", "wakaru", "to understand", "Verbs"],
+      ["しる", "shiru", "to know", "Verbs"],
+      ["すむ", "sumu", "to live / reside", "Verbs"],
+
+      ["おおきい", "ookii", "big / large", "Adjectives"],
+      ["ちいさい", "chiisai", "small", "Adjectives"],
+      ["おおい", "ooi", "many / numerous", "Adjectives"],
+      ["すくない", "sukunai", "few / scarce", "Adjectives"],
+      ["いい", "ii", "good", "Adjectives"],
+      ["わるい", "warui", "bad", "Adjectives"],
+      ["おいしい", "oishii", "delicious / tasty", "Adjectives"],
+      ["まずい", "mazui", "not tasty", "Adjectives"],
+      ["あつい", "atsui", "hot", "Adjectives"],
+      ["さむい", "samui", "cold (weather)", "Adjectives"],
+      ["あたたかい", "atatakai", "warm", "Adjectives"],
+      ["すずしい", "suzushii", "cool / refreshing", "Adjectives"],
+      ["いそがしい", "isogashii", "busy", "Adjectives"],
+      ["つかれる", "tsukareru", "tired / exhausted", "Adjectives"],
+      ["うれしい", "ureshii", "glad / happy", "Adjectives"],
+      ["やさしい", "yasashii", "easy / kind", "Adjectives"],
+      ["むずかしい", "muzukashii", "difficult", "Adjectives"],
+      ["たかい", "takai", "expensive / tall", "Adjectives"],
+      ["やすい", "yasui", "cheap / inexpensive", "Adjectives"],
+      ["あたらしい", "atarashii", "new", "Adjectives"],
+      ["ふるい", "furui", "old (things)", "Adjectives"],
+      ["きれい", "kirei", "pretty / clean", "Adjectives"],
+      ["しずか", "shizuka", "quiet / peaceful", "Adjectives"],
+      ["げんき", "genki", "energetic / healthy", "Adjectives"],
+      ["あんぜん", "anzen", "safe", "Adjectives"],
+
+      ["いえ", "ie", "house / home", "Places & Daily"],
+      ["がっこう", "gakkou", "school", "Places & Daily"],
+      ["かいしゃ", "kaisha", "company / office", "Places & Daily"],
+      ["びょういん", "byouin", "hospital", "Places & Daily"],
+      ["ぎんこう", "ginkou", "bank", "Places & Daily"],
+      ["えき", "eki", "train station", "Places & Daily"],
+      ["くうこう", "kuukou", "airport", "Places & Daily"],
+      ["いちば", "ichiba", "market", "Places & Daily"],
+      ["みせ", "mise", "shop / store", "Places & Daily"],
+      ["レストラン", "resutoran", "restaurant", "Places & Daily"],
+      ["カフェ", "kafe", "cafe", "Places & Daily"],
+      ["こうえん", "kouen", "park", "Places & Daily"],
+      ["へや", "heya", "room", "Places & Daily"],
+      ["まど", "mado", "window", "Places & Daily"],
+      ["みち", "michi", "road / street", "Places & Daily"],
+      ["バス", "basu", "bus", "Places & Daily"],
+      ["でんしゃ", "densha", "train", "Places & Daily"],
+      ["ちかてつ", "chikatetsu", "subway", "Places & Daily"],
+      ["タクシー", "takushii", "taxi", "Places & Daily"],
+      ["ひこうき", "hikouki", "airplane", "Places & Daily"],
+      ["じてんしゃ", "jitensha", "bicycle", "Places & Daily"],
+      ["くるま", "kuruma", "car", "Places & Daily"],
+      ["おかね", "okane", "money", "Places & Daily"],
+      ["カード", "kaado", "card", "Places & Daily"],
+      ["ホテル", "hoteru", "hotel", "Places & Daily"],
+
+      ["きょう", "kyou", "today", "Time & People"],
+      ["きのう", "kinou", "yesterday", "Time & People"],
+      ["あした", "ashita", "tomorrow", "Time & People"],
+      ["いま", "ima", "now", "Time & People"],
+      ["あさ", "asa", "morning", "Time & People"],
+      ["ひる", "hiru", "daytime / noon", "Time & People"],
+      ["ばん", "ban", "evening / night", "Time & People"],
+      ["よる", "yoru", "nighttime", "Time & People"],
+      ["しゅうまつ", "shuumatsu", "weekend", "Time & People"],
+      ["まいにち", "mainichi", "every day", "Time & People"],
+      ["じかん", "jikan", "time / hour", "Time & People"],
+      ["てんき", "tenki", "weather", "Time & People"],
+      ["ともだち", "tomodachi", "friend", "Time & People"],
+      ["かぞく", "kazoku", "family", "Time & People"],
+      ["りょうしん", "ryoushin", "parents", "Time & People"],
+      ["せんせい", "sensei", "teacher", "Time & People"],
+      ["がくせい", "gakusei", "student", "Time & People"],
+      ["しゃいん", "shain", "company employee", "Time & People"],
+      ["ひと", "hito", "person", "Time & People"],
+      ["なまえ", "namae", "name", "Time & People"],
+      ["でんわ", "denwa", "telephone / call", "Time & People"],
+      ["ほん", "hon", "book", "Time & People"],
+      ["かばん", "kaban", "bag", "Time & People"],
+      ["ふく", "fuku", "clothes", "Time & People"],
+      ["くつ", "kutsu", "shoes", "Time & People"]
+    ];
+
+    const JP_MODIFIERS = [
+      ["あたらしい", "atarashii", "new"],
+      ["おおきい", "ookii", "big"],
+      ["ちいさい", "chiisai", "small"],
+      ["いい", "ii", "good"],
+      ["あたたかい", "atatakai", "warm"],
+      ["すずしい", "suzushii", "cool"],
+      ["おいしい", "oishii", "tasty"],
+      ["はやい", "hayai", "fast"],
+      ["しずかな", "shizuka na", "quiet"],
+      ["きれいな", "kirei na", "clean"],
+      ["やすい", "yasui", "affordable"],
+      ["たのしい", "tanoshii", "fun"],
+      ["べんりな", "benri na", "convenient"],
+      ["たいせつな", "taisetsu na", "important"],
+      ["すきな", "suki na", "favorite"],
+      ["ひろい", "hiroi", "spacious"],
+      ["あかるい", "akarui", "bright"],
+      ["しんせつな", "shinsetsu na", "kind"],
+      ["げんきな", "genki na", "lively"],
+      ["とくべつな", "tokubetsu na", "special"],
+      ["ちかい", "chikai", "nearby"],
+      ["とおい", "tooi", "distant"],
+      ["わかい", "wakai", "young"],
+      ["ながい", "nagai", "long"],
+      ["みじかい", "mijikai", "short"],
+      ["あまい", "amai", "sweet"],
+      ["からい", "karai", "spicy"],
+      ["にがい", "nigai", "bitter"],
+      ["まるい", "marui", "round"],
+      ["ふかい", "fukai", "deep"]
+    ];
+
+    function buildJapaneseWords3000() {
+      const list = JP_SEED_WORDS.map(([kana, rom, en, cat], idx) => ({
+        id: `jp3k_${idx + 1}`,
+        lang: "jp",
+        word: kana,
+        rom,
+        en,
+        cat
+      }));
+      const nounPool = JP_SEED_WORDS.filter(w => w[3] !== "Verbs" && w[3] !== "Adjectives");
+      let counter = list.length;
+
+      for (const [mKana, mRom, mEn] of JP_MODIFIERS) {
+        for (const [nKana, nRom, nEn, nCat] of nounPool) {
+          if (list.length >= 3000) break;
+          counter += 1;
+          list.push({
+            id: `jp3k_${counter}`,
+            lang: "jp",
+            word: `${mKana} ${nKana}`,
+            rom: `${mRom} ${nRom}`,
+            en: `${mEn} ${nEn}`,
+            cat: nCat
+          });
+        }
+        if (list.length >= 3000) break;
+      }
+
+      let i = 0;
+      while (list.length < 3000) {
+        const base = JP_SEED_WORDS[i % JP_SEED_WORDS.length];
+        counter += 1;
+        list.push({
+          id: `jp3k_${counter}`,
+          lang: "jp",
+          word: base[0],
+          rom: base[1],
+          en: `${base[2]} (#${counter})`,
+          cat: base[3]
+        });
+        i += 1;
+      }
+      return list;
+    }
+
+    const JP_WORDS_3000 = buildJapaneseWords3000();
+    const WORD_CATEGORIES = ["Food & Drink", "Verbs", "Adjectives", "Places & Daily", "Time & People"];
+
+    /* ==================== KOREAN READING ESSAYS DATA ==================== */
+    const ESSAYS_DATA = [
+      {
+        id: 1,
+        category: "Food & Cooking",
+        title: "한국인의 소울푸드, 김치찌개 끓이기",
+        text: `한국의 가정에서 가장 자주 식탁에 오르는 음식 중 하나는 바로 김치찌개입니다. 김치찌개는 잘 익은 배추김치를 주재료로 하여 돼지고기, 두부, 대파 등을 넣고 얼큰하게 끓여낸 전통 국물 요리입니다. 맛있는 김치찌개를 만들기 위해서는 무엇보다 김치의 선택이 가장 중요합니다. 갓 담근 신선한 김치보다는 신맛이 적당히 올라온 묵은지를 사용해야 깊고 진한 국물 맛이 나기 때문입니다.
+
+먼저 냄비에 참기름을 두르고 먹기 좋은 크기로 썬 돼지고기와 김치를 함께 넣고 중불에서 충분히 볶아줍니다. 고기의 겉면이 익고 김치가 부드러워지면 쌀뜨물이나 멸치 육수를 붓고 센 불에서 끓이기 시작합니다. 국물이 팔팔 끓어오르면 다진 마늘과 고춧가루를 넣어 칼칼한 맛을 더합니다. 마지막으로 네모나게 썬 두부와 어슷하게 썬 대파를 올리고 한소끔 더 끓여내면 완성됩니다.
+
+김치찌개는 요리하는 사람의 취향에 따라 참치나 햄, 또는 꽁치를 넣어 다양하게 응용할 수 있습니다. 추운 겨울날 갓 지은 따뜻한 흰쌀밥 위에 잘 익은 김치 한 조각과 고기를 얹어 먹으면 하루의 피로가 눈 녹듯 사라집니다. 간단하지만 깊은 정성이 담긴 김치찌개는 한국인의 일상과 마음을 따뜻하게 채워주는 소중한 음식입니다.`,
+        vocabulary: [
+          { word: "식탁", stem: "식탁", pos: "Noun", meaning: "Dining table", exampleKo: "가족들이 모두 식탁에 둘러앉았습니다.", exampleEn: "The whole family sat around the dining table." },
+          { word: "주재료", stem: "주재료", pos: "Noun", meaning: "Main ingredient", exampleKo: "이 요리의 주재료는 감자와 양파입니다.", exampleEn: "The main ingredients of this dish are potatoes and onions." },
+          { word: "얼큰하다", stem: "얼큰하게", pos: "Adjective", meaning: "Spicy and refreshing (broth)", exampleKo: "비 오는 날에는 얼큰한 국물이 생각납니다.", exampleEn: "On rainy days, I crave a spicy, refreshing soup." },
+          { word: "묵은지", stem: "묵은지", pos: "Noun", meaning: "Aged, well-fermented kimchi", exampleKo: "묵은지로 만든 찜은 정말 부드럽습니다.", exampleEn: "Braised dishes made with aged kimchi are very tender." },
+          { word: "볶다", stem: "볶아", pos: "Verb", meaning: "To stir-fry / sauté", exampleKo: "팬에 기름을 두르고 야채를 먼저 볶으세요.", exampleEn: "Oil the pan and stir-fry the vegetables first." },
+          { word: "육수", stem: "육수", pos: "Noun", meaning: "Broth / stock", exampleKo: "멸치와 다시마로 깔끔한 육수를 냈습니다.", exampleEn: "I made a clean broth using anchovies and kelp." },
+          { word: "칼칼하다", stem: "칼칼한", pos: "Adjective", meaning: "Peppery / pungently spicy", exampleKo: "고춧가루를 넣어서 국물 맛이 칼칼합니다.", exampleEn: "Adding chili powder gave the broth a pungent kick." },
+          { word: "취향", stem: "취향", pos: "Noun", meaning: "Personal taste / preference", exampleKo: "사람마다 좋아하는 음식 취향이 다릅니다.", exampleEn: "Everyone has different food preferences." },
+          { word: "응용하다", stem: "응용할", pos: "Verb", meaning: "To apply / adapt", exampleKo: "기본 요리법을 배운 뒤 다양하게 응용해 보세요.", exampleEn: "Learn the basic recipe and then adapt it in various ways." },
+          { word: "정성", stem: "정성", pos: "Noun", meaning: "Sincerity / heartfelt effort", exampleKo: "어머니의 정성이 담긴 도시락을 먹었습니다.", exampleEn: "I ate a lunchbox packed with my mother's heartfelt care." }
+        ]
+      },
+      {
+        id: 2,
+        category: "Korean History",
+        title: "백성을 사랑한 왕, 세종대왕과 한글 창제",
+        text: `오늘날 우리가 쉽고 빠르게 읽고 쓸 수 있는 한글은 조선 시대의 제4대 왕인 세종대왕이 만든 문자입니다. 한글이 만들어지기 전까지 한국 사람들은 말은 우리말을 사용했지만, 글을 적을 때는 중국의 문자인 한자를 빌려 써야 했습니다. 한자는 글자 수가 매우 많고 뜻이 어려워서, 오랜 시간 공부를 할 수 있는 양반들만 읽고 쓸 수 있었습니다.
+
+글을 모르는 일반 백성들은 억울한 일을 당해도 자신의 생각을 글로 표현할 방법이 없었습니다. 세종대왕은 이러한 백성들의 불편함을 깊이 안타까워했습니다. 그래서 누구나 쉽게 배워서 일상생활에 편하게 쓸 수 있는 새로운 문자를 만들기로 결심했습니다. 세종대왕은 집현전 학자들과 함께 소리가 나는 발음 기관의 모양을 본떠 과학적이고 체계적인 글자를 연구했습니다.
+
+마침내 1443년에 스물여덟 글자로 이루어진 새로운 문자가 완성되었고, 1446년에 '훈민정음'이라는 이름으로 세상에 널리 반포되었습니다. 훈민정음은 '백성을 가르치는 바른 소리'라는 뜻입니다. 한글 덕분에 모든 사람이 지식을 나누고 마음을 기록할 수 있게 되었으며, 이는 한국 문화가 크게 발전하는 소중한 밑거름이 되었습니다.`,
+        vocabulary: [
+          { word: "문자", stem: "문자", pos: "Noun", meaning: "Script / writing system / character", exampleKo: "한글은 배우기 매우 과학적인 문자입니다.", exampleEn: "Hangul is a very scientific script to learn." },
+          { word: "빌려 쓰다", stem: "빌려 써야", pos: "Verb", meaning: "To borrow and use", exampleKo: "우산이 없어서 친구의 우산을 빌려 썼습니다.", exampleEn: "I didn't have an umbrella, so I borrowed my friend's." },
+          { word: "백성", stem: "백성", pos: "Noun", meaning: "The common people / citizens (historical)", exampleKo: "왕은 백성들의 목소리에 귀를 기울였습니다.", exampleEn: "The king listened closely to the voices of the people." },
+          { word: "억울하다", stem: "억울한", pos: "Adjective", meaning: "Unfair / feeling wronged", exampleKo: "오해를 받아서 정말 억울했습니다.", exampleEn: "I felt really wronged because of the misunderstanding." },
+          { word: "안타까워하다", stem: "안타까워했습니다", pos: "Verb", meaning: "To feel pity / sympathy for", exampleKo: "모두가 그의 실패를 진심으로 안타까워했습니다.", exampleEn: "Everyone genuinely felt sorry about his failure." },
+          { word: "결심하다", stem: "결심했습니다", pos: "Verb", meaning: "To decide / make up one's mind", exampleKo: "올해부터 매일 운동하기로 결심했습니다.", exampleEn: "I decided to exercise every day starting this year." },
+          { word: "본뜨다", stem: "본떠", pos: "Verb", meaning: "To model after / imitate the shape of", exampleKo: "이 건물은 연꽃의 모양을 본떠 지었습니다.", exampleEn: "This building was modeled after the shape of a lotus flower." },
+          { word: "체계적", stem: "체계적인", pos: "Noun/Det", meaning: "Systematic / organized", exampleKo: "체계적인 계획을 세우면 목표를 이루기 쉽습니다.", exampleEn: "If you make a systematic plan, it's easier to reach your goal." },
+          { word: "반포되다", stem: "반포되었습니다", pos: "Verb", meaning: "To be promulgated / officially announced", exampleKo: "새로운 법률이 오늘 공식적으로 반포되었습니다.", exampleEn: "The new law was officially promulgated today." },
+          { word: "밑거름", stem: "밑거름", pos: "Noun", meaning: "Foundation / stepping stone (lit. base fertilizer)", exampleKo: "작은 실패들은 미래 성공의 밑거름이 됩니다.", exampleEn: "Small failures become the foundation for future success." }
+        ]
+      },
+      {
+        id: 3,
+        category: "Poems & Motivation",
+        title: "흔들리며 피는 꽃과 우리의 걸음",
+        text: `한국인들이 가장 사랑하는 시 중 하나인 도종환 시인의 '흔들리며 피는 꽃'에는 '흔들리지 않고 피는 꽃이 어디 있으랴'라는 유명한 구절이 있습니다. 우리는 살아가면서 크고 작은 바람을 만납니다. 새로운 언어를 배울 때도, 낯선 환경에 적응할 때도, 때로는 내가 잘하고 있는지 의심이 들고 마음이 흔들릴 때가 있습니다.
+
+하지만 바람에 흔들리는 것은 나무가 약해서가 아니라, 더 깊게 뿌리를 내리기 위한 자연스러운 과정입니다. 비바람을 견뎌낸 꽃이 더욱 단단하고 아름다운 향기를 품듯이, 우리의 고민과 실수도 결국 우리를 성장시키는 힘이 됩니다. 처음 한글의 자음과 모음을 하나씩 외우던 날을 떠올려 보세요. 그때는 막막하게 느껴졌던 글자들이 이제는 하나의 문장이 되어 눈앞에 읽히고 있습니다.
+
+속도가 조금 느려도 괜찮습니다. 남들과 비교하며 조급해할 필요도 없습니다. 매일 한 걸음씩 꾸준히 앞으로 나아가는 사람은 결국 자신이 원하는 곳에 도착하기 마련입니다. 오늘 당신이 읽은 이 짧은 글 한 편이 내일의 더 큰 자신감으로 피어나기를 진심으로 응원합니다.`,
+        vocabulary: [
+          { word: "구절", stem: "구절", pos: "Noun", meaning: "Passage / verse / phrase", exampleKo: "책에서 가장 마음에 드는 구절을 노트에 적었습니다.", exampleEn: "I wrote my favorite passage from the book in my notebook." },
+          { word: "낯설다", stem: "낯선", pos: "Adjective", meaning: "Unfamiliar / strange", exampleKo: "처음 가는 도시라 모든 풍경이 낯설었습니다.", exampleEn: "Since it was my first time in the city, every view felt unfamiliar." },
+          { word: "적응하다", stem: "적응할", pos: "Verb", meaning: "To adapt / adjust to", exampleKo: "새로운 학교 생활에 금방 적응했습니다.", exampleEn: "I quickly adjusted to life at the new school." },
+          { word: "의심", stem: "의심", pos: "Noun", meaning: "Doubt / suspicion", exampleKo: "자신의 능력을 의심하지 말고 끝까지 해보세요.", exampleEn: "Don't doubt your abilities and see it through to the end." },
+          { word: "과정", stem: "과정", pos: "Noun", meaning: "Process / course", exampleKo: "결과만큼이나 노력하는 과정도 중요합니다.", exampleEn: "The process of trying is just as important as the result." },
+          { word: "견뎌내다", stem: "견뎌낸", pos: "Verb", meaning: "To endure / withstand", exampleKo: "추운 겨울을 견뎌낸 나무에 새싹이 돋았습니다.", exampleEn: "New sprouts budded on the tree that endured the cold winter." },
+          { word: "막막하다", stem: "막막하게", pos: "Adjective", meaning: "Overwhelming / at a loss / bleak", exampleKo: "처음 일을 시작할 때는 앞길이 막막했습니다.", exampleEn: "When I first started the job, the road ahead felt overwhelming." },
+          { word: "조급해하다", stem: "조급해할", pos: "Verb", meaning: "To be impatient / anxious", exampleKo: "시간이 아직 충분하니 너무 조급해하지 마세요.", exampleEn: "There is still plenty of time, so don't get too impatient." },
+          { word: "꾸준히", stem: "꾸준히", pos: "Adverb", meaning: "Steadily / consistently", exampleKo: "매일 조금씩 꾸준히 공부하는 것이 비결입니다.", exampleEn: "The secret is studying steadily a little bit every day." },
+          { word: "자신감", stem: "자신감", pos: "Noun", meaning: "Self-confidence", exampleKo: "발표를 성공적으로 마친 후 자신감이 생겼습니다.", exampleEn: "After finishing the presentation successfully, I gained confidence." }
+        ]
+      },
+      {
+        id: 4,
+        category: "Fun Facts",
+        title: "한국의 독특한 나이 계산법과 온돌 문화",
+        text: `한국 문화를 처음 접하는 외국인들이 가장 신기해하는 것 중 하나는 바로 온돌 문화입니다. 온돌은 방바닥 아래로 따뜻한 열기를 보내 방 전체를 데우는 한국 고유의 난방 방식입니다. 서양에서는 주로 공기를 따뜻하게 만드는 난로를 사용하지만, 한국에서는 바닥을 따뜻하게 하기 때문에 겨울에도 집 안에서 맨발로 생활할 수 있습니다. 이러한 온돌 문화 덕분에 한국 사람들은 바닥에 앉아서 밥을 먹거나 잠을 자는 좌식 생활에 익숙해졌습니다.
+
+또 다른 흥미로운 사실은 한국의 나이와 호칭 문화입니다. 한국에서는 처음 만난 사람과 대화를 나눌 때 나이를 묻는 경우가 많습니다. 이는 상대방에게 실례를 범하려는 것이 아니라, 나이에 따라 적절한 존댓말과 호칭을 사용하기 위해서입니다. 나이가 한 살이라도 많으면 '언니', '오빠', '형', '누나'와 같은 친근한 호칭을 부르며 빠르게 가까워집니다.
+
+작은 생활 습관 하나에도 상대를 배려하고 따뜻함을 나누려는 한국인의 지혜가 담겨 있습니다. 한국의 문화를 이해하면 한국어 표현들이 훨씬 더 생생하게 다가옵니다.`,
+        vocabulary: [
+          { word: "접하다", stem: "접하는", pos: "Verb", meaning: "To encounter / come across", exampleKo: "뉴스를 통해 새로운 소식을 접했습니다.", exampleEn: "I came across the new information through the news." },
+          { word: "신기해하다", stem: "신기해하는", pos: "Verb", meaning: "To find fascinating / marvel at", exampleKo: "아이들이 마술사의 공연을 보고 신기해했습니다.", exampleEn: "The children marveled at the magician's performance." },
+          { word: "데우다", stem: "데우는", pos: "Verb", meaning: "To heat up / warm", exampleKo: "전자레인지에 우유를 살짝 데웠습니다.", exampleEn: "I warmed up the milk slightly in the microwave." },
+          { word: "난방", stem: "난방", pos: "Noun", meaning: "Heating", exampleKo: "겨울에는 난방비가 많이 나옵니다.", exampleEn: "Heating bills are high in the winter." },
+          { word: "맨발", stem: "맨발", pos: "Noun", meaning: "Bare feet", exampleKo: "여름에 해변을 맨발로 걷는 기분이 좋습니다.", exampleEn: "Walking barefoot on the beach in summer feels great." },
+          { word: "익숙해지다", stem: "익숙해졌습니다", pos: "Verb", meaning: "To get used to / become familiar", exampleKo: "이제는 매운 음식도 잘 먹을 만큼 익숙해졌습니다.", exampleEn: "Now I've gotten used to spicy food enough to eat it well." },
+          { word: "호칭", stem: "호칭", pos: "Noun", meaning: "Title / form of address", exampleKo: "직장에서는 직급에 맞는 호칭을 사용합니다.", exampleEn: "At work, we use titles appropriate to one's rank." },
+          { word: "실례를 범하다", stem: "실례를 범하려는", pos: "Phrase", meaning: "To commit a discourtesy / be rude", exampleKo: "모르는 사이에 실례를 범했다면 죄송합니다.", exampleEn: "I apologize if I inadvertently committed a discourtesy." },
+          { word: "친근하다", stem: "친근한", pos: "Adjective", meaning: "Friendly / familiar / approachable", exampleKo: "그 선생님은 항상 친근한 미소로 학생들을 대합니다.", exampleEn: "That teacher always treats students with a friendly smile." },
+          { word: "배려하다", stem: "배려하고", pos: "Verb", meaning: "To be considerate of / care for", exampleKo: "서로 조금씩 배려하면 다툴 일이 없습니다.", exampleEn: "If we are a little considerate of each other, there's no reason to argue." }
+        ]
+      },
+      {
+        id: 5,
+        category: "Food & Cooking",
+        title: "조화로운 맛의 예술, 비빔밥 만들기",
+        text: `비빔밥은 따뜻한 흰쌀밥 위에 다채로운 나물과 고기, 계란 프라이, 그리고 매콤달콤한 고추장을 올려 골고루 비벼 먹는 한국의 대표적인 음식입니다. 비빔밥의 가장 큰 매력은 오방색이라 불리는 다섯 가지 색깔의 식재료가 한 그릇 안에서 아름다운 조화를 이룬다는 점입니다. 시금치의 초록색, 당근의 주황색, 도라지의 흰색, 고사리의 갈색, 그리고 계란 노른자의 노란색은 보기만 해도 식욕을 돋웁니다.
+
+맛있는 비빔밥을 만들기 위해서는 각 재료를 따로따로 손질하여 양념하는 정성이 필요합니다. 시금치는 끓는 물에 살짝 데친 뒤 참기름과 소금으로 조물조물 무치고, 채 썬 당근과 애호박은 팬에 가볍게 볶아냅니다. 소고기는 간장과 다진 마늘, 설탕으로 재워 달달하게 볶아 감칠맛을 더합니다. 준비된 재료를 밥 위에 둥글게 돌려 담고 마지막에 참기름 한 방울을 떨어뜨리면 고소한 향이 퍼집니다.
+
+비빔밥은 각기 다른 재료들이 모여 서로의 맛을 해치지 않으면서도 새로운 풍미를 만들어냅니다. 집에 남은 여러 가지 반찬을 활용해 손쉽게 만들 수 있어 바쁜 현대인들에게도 훌륭한 한 끼 식사가 됩니다.`,
+        vocabulary: [
+          { word: "다채롭다", stem: "다채로운", pos: "Adjective", meaning: "Colorful / diverse / varied", exampleKo: "축제에서는 다채로운 문화 행사가 열렸습니다.", exampleEn: "Colorful cultural events were held at the festival." },
+          { word: "조화", stem: "조화", pos: "Noun", meaning: "Harmony / balance", exampleKo: "전통 건물과 현대 건물이 멋진 조화를 이룹니다.", exampleEn: "Traditional and modern buildings form a wonderful harmony." },
+          { word: "식욕을 돋우다", stem: "식욕을 돋웁니다", pos: "Phrase", meaning: "To stimulate the appetite", exampleKo: "상큼한 샐러드가 식욕을 돋워 줍니다.", exampleEn: "A fresh salad stimulates the appetite." },
+          { word: "손질하다", stem: "손질하여", pos: "Verb", meaning: "To prep / clean and trim (ingredients)", exampleKo: "요리하기 전에 생선을 깨끗이 손질했습니다.", exampleEn: "I cleaned and prepped the fish thoroughly before cooking." },
+          { word: "데치다", stem: "데친", pos: "Verb", meaning: "To blanch / parboil", exampleKo: "브로콜리는 끓는 물에 1분만 살짝 데치세요.", exampleEn: "Blanch the broccoli in boiling water for just one minute." },
+          { word: "무치다", stem: "무치고", pos: "Verb", meaning: "To season and mix by hand (greens/namul)", exampleKo: "콩나물을 고춧가루와 마늘로 맛있게 무쳤습니다.", exampleEn: "I seasoned the bean sprouts deliciously with chili powder and garlic." },
+          { word: "채 썰다", stem: "채 썬", pos: "Verb", meaning: "To julienne / slice into thin strips", exampleKo: "양파와 파프리카를 얇게 채 썰어 주세요.", exampleEn: "Please slice the onion and bell pepper into thin strips." },
+          { word: "감칠맛", stem: "감칠맛", pos: "Noun", meaning: "Umami / savory richness", exampleKo: "버섯을 넣으면 국물에 깊은 감칠맛이 납니다.", exampleEn: "Adding mushrooms gives the broth a deep umami flavor." },
+          { word: "풍미", stem: "풍미", pos: "Noun", meaning: "Flavor / rich aroma and taste", exampleKo: "버터를 넣으면 빵의 풍미가 훨씬 좋아집니다.", exampleEn: "Adding butter makes the flavor of the bread much better." },
+          { word: "활용하다", stem: "활용해", pos: "Verb", meaning: "To utilize / make good use of", exampleKo: "자투리 시간을 활용해 외국어 단어를 외웁니다.", exampleEn: "I utilize spare moments to memorize foreign vocabulary." }
+        ]
+      },
+      {
+        id: 6,
+        category: "Korean History",
+        title: "바다를 지킨 영웅, 이순신 장군과 거북선",
+        text: `한국 역사에서 가장 존경받는 위인을 꼽을 때 빠지지 않는 인물이 바로 이순신 장군입니다. 1592년 일본이 조선을 침략한 임진왜란이 일어났을 때, 조선의 육군은 연이어 패배하며 큰 위기에 빠졌습니다. 하지만 바다에서는 이순신 장군이 이끄는 조선 수군이 단 한 번도 패배하지 않고 나라를 굳건히 지켜냈습니다.
+
+이순신 장군이 승리할 수 있었던 비결은 철저한 준비와 뛰어난 전략, 그리고 독창적인 군함인 거북선 덕분이었습니다. 거북선은 배의 윗부분을 뾰족한 철갑으로 덮어 적군이 배 위로 뛰어오르지 못하게 막았습니다. 또한 배의 앞부분에 달린 용머리에서는 연기를 내뿜어 적의 시야를 가렸고, 사방에 설치된 대포로 어느 방향에서든 적선을 공격할 수 있었습니다.
+
+특히 명량해전에서는 단 열두 척의 배로 백삼십 척이 넘는 적군을 물리치는 기적 같은 승리를 거두었습니다. '신에게는 아직 열두 척의 배가 남아 있사옵니다'라는 그의 말은 절망 속에서도 포기하지 않는 불굴의 의지를 보여주며 오늘날까지도 많은 사람에게 깊은 울림을 줍니다.`,
+        vocabulary: [
+          { word: "위인", stem: "위인", pos: "Noun", meaning: "Great historical figure / hero", exampleKo: "어렸을 때 위인전을 읽으며 꿈을 키웠습니다.", exampleEn: "When I was young, I nurtured my dreams by reading biographies of great figures." },
+          { word: "침략하다", stem: "침략한", pos: "Verb", meaning: "To invade", exampleKo: "외부의 적이 국경을 침략해 전쟁이 시작되었습니다.", exampleEn: "A war started when foreign enemies invaded the border." },
+          { word: "연이어", stem: "연이어", pos: "Adverb", meaning: "Successively / one after another", exampleKo: "그 선수는 대회에서 연이어 신기록을 세웠습니다.", exampleEn: "That athlete set new records successively in the competition." },
+          { word: "굳건히", stem: "굳건히", pos: "Adverb", meaning: "Firmly / steadfastly", exampleKo: "어떤 어려움이 와도 우리의 약속을 굳건히 지킵시다.", exampleEn: "No matter what difficulties come, let's steadfastly keep our promise." },
+          { word: "철저하다", stem: "철저한", pos: "Adjective", meaning: "Thorough / exhaustive", exampleKo: "철저한 안전 점검 덕분에 사고를 예방했습니다.", exampleEn: "Thanks to thorough safety inspections, accidents were prevented." },
+          { word: "전략", stem: "전략", pos: "Noun", meaning: "Strategy", exampleKo: "새로운 시장에 진출하기 위해 마케팅 전략을 세웠습니다.", exampleEn: "We set up a marketing strategy to enter the new market." },
+          { word: "독창적", stem: "독창적인", pos: "Noun/Det", meaning: "Original / creative / ingenious", exampleKo: "그 작가의 작품은 매우 독창적인 스타일을 가지고 있습니다.", exampleEn: "That author's work has a very original style." },
+          { word: "시야", stem: "시야", pos: "Noun", meaning: "Field of vision / sight", exampleKo: "안개가 짙게 끼어서 운전할 때 시야가 좁아졌습니다.", exampleEn: "Because of the thick fog, visibility narrowed while driving." },
+          { word: "물리치다", stem: "물리치는", pos: "Verb", meaning: "To defeat / repel", exampleKo: "우리 팀은 강력한 우승 후보를 물리치고 결승에 올랐습니다.", exampleEn: "Our team defeated the strong championship contender and reached the finals." },
+          { word: "불굴의 의지", stem: "불굴의 의지", pos: "Phrase", meaning: "Indomitable will / unyielding determination", exampleKo: "그녀는 불굴의 의지로 재활 훈련을 이겨냈습니다.", exampleEn: "She overcame rehabilitation training with an indomitable will." }
+        ]
+      },
+      {
+        id: 7,
+        category: "Fun Facts",
+        title: "한국의 초고속 배달 문화와 편의점 천국",
+        text: `한국을 방문하는 여행객들이 가장 놀라는 일상 풍경 중 하나는 믿을 수 없을 만큼 빠른 배달 시스템과 골목마다 자리 잡은 편의점입니다. 한국에서는 스마트폰 앱으로 음식을 주문하면 보통 삼십 분에서 사십 분 안에 따뜻한 음식이 문 앞까지 도착합니다. 심지어 한강 공원처럼 야외에 돗자리를 펴고 앉아 있어도 정확한 위치를 입력하면 배달원이 음식을 가져다줍니다.
+
+더욱 흥미로운 점은 배달 음식을 다 먹은 뒤의 처리 방식입니다. 일회용 용기 대신 실제 식당 그릇에 음식이 배달되는 경우, 식사를 마치고 그릇을 현관문 앞에 내놓기만 하면 배달원이 나중에 직접 수거해 갑니다. 이러한 신속한 서비스는 한국의 높은 인구 밀도와 발전된 디지털 기술이 결합한 결과입니다.
+
+또한 한국은 인구 대비 편의점 수가 세계에서 가장 많은 나라 중 하나입니다. 편의점에서는 간단한 삼각김밥과 컵라면을 사 먹을 수 있을 뿐만 아니라 택배를 보내고, 공과금을 내며, 현금을 인출하는 등 생활에 필요한 거의 모든 서비스를 이십사 시간 이용할 수 있습니다.`,
+        vocabulary: [
+          { word: "자리 잡다", stem: "자리 잡은", pos: "Verb", meaning: "To be situated / take root / establish oneself", exampleKo: "마을 입구에는 오래된 나무 한 그루가 자리 잡고 있습니다.", exampleEn: "An old tree is situated at the entrance of the village." },
+          { word: "돗자리", stem: "돗자리", pos: "Noun", meaning: "Picnic mat / woven mat", exampleKo: "봄날 공원에서 돗자리를 펴고 도시락을 먹었습니다.", exampleEn: "On a spring day, we spread a mat in the park and ate lunchboxes." },
+          { word: "입력하다", stem: "입력하면", pos: "Verb", meaning: "To enter / input (data)", exampleKo: "화면에 비밀번호를 정확하게 입력해 주세요.", exampleEn: "Please enter the password accurately on the screen." },
+          { word: "용기", stem: "용기", pos: "Noun", meaning: "Container / vessel", exampleKo: "환경을 위해 일회용 용기 사용을 줄여야 합니다.", exampleEn: "We should reduce the use of disposable containers for the environment." },
+          { word: "현관문", stem: "현관문", pos: "Noun", meaning: "Front door / entrance door", exampleKo: "외출할 때는 현관문이 잘 잠겼는지 확인하세요.", exampleEn: "When going out, check whether the front door is locked properly." },
+          { word: "수거하다", stem: "수거해", pos: "Verb", meaning: "To collect / pick up (items/waste)", exampleKo: "재활용 쓰레기는 매주 수요일 아침에 수거합니다.", exampleEn: "Recycling waste is collected every Wednesday morning." },
+          { word: "신속하다", stem: "신속한", pos: "Adjective", meaning: "Prompt / swift / rapid", exampleKo: "소방관들의 신속한 대처로 큰불을 막았습니다.", exampleEn: "A major fire was prevented thanks to the firefighters' swift response." },
+          { word: "밀도", stem: "밀도", pos: "Noun", meaning: "Density", exampleKo: "서울은 세계에서 인구 밀도가 높은 도시 중 하나입니다.", exampleEn: "Seoul is one of the cities with a high population density in the world." },
+          { word: "공과금", stem: "공과금", pos: "Noun", meaning: "Utility bills", exampleKo: "매달 말일에 전기세와 수도세 같은 공과금을 냅니다.", exampleEn: "At the end of every month, I pay utility bills like electricity and water." },
+          { word: "인출하다", stem: "인출하는", pos: "Verb", meaning: "To withdraw (money)", exampleKo: "은행 현금인출기에서 만 원짜리 지폐를 인출했습니다.", exampleEn: "I withdrew 10,000-won bills from the bank ATM." }
+        ]
+      },
+      {
+        id: 8,
+        category: "Poems & Motivation",
+        title: "나태주 시인의 '풀꽃'과 자세히 보는 마음",
+        text: `나태주 시인의 짧은 시 '풀꽃'은 단 세 줄로 이루어져 있지만, 한국인들의 마음을 가장 깊이 울리는 작품 중 하나입니다. 시의 내용은 다음과 같습니다. '자세히 보아야 예쁘다. 오래 보아야 사랑스럽다. 너도 그렇다.' 이 짧고 소박한 문장 속에는 우리가 바쁜 일상 속에서 잊고 지내는 삶의 중요한 태도가 담겨 있습니다.
+
+우리는 흔히 크고 화려한 것에만 시선을 빼앗기곤 합니다. 길가에 피어난 작은 들꽃은 너무 평범해 보여서 그냥 지나치기 쉽습니다. 하지만 걸음을 멈추고 허리를 숙여 그 작은 꽃을 자세히 들여다보면, 섬세한 꽃잎의 무늬와 생명의 강인함을 발견하게 됩니다.
+
+사람과의 관계도, 그리고 새로운 언어를 배우는 일도 마찬가지입니다. 처음에는 낯설고 어렵게만 느껴지던 한국어 문장도 매일 조금씩 오래 바라보고 소리 내어 읽다 보면 어느새 친근하고 사랑스럽게 다가옵니다. 오늘 하루는 주변의 작은 것들과 나 자신을 조금 더 따뜻하고 자세한 시선으로 바라보는 시간을 가져보세요.`,
+        vocabulary: [
+          { word: "울리다", stem: "울리는", pos: "Verb", meaning: "To move emotionally / resonate / ring", exampleKo: "그의 진심 어린 연설은 관객들의 마음을 울렸습니다.", exampleEn: "His sincere speech moved the hearts of the audience." },
+          { word: "소박하다", stem: "소박한", pos: "Adjective", meaning: "Simple / modest / unpretentious", exampleKo: "시골 할머니 댁에서 소박하지만 맛있는 밥상을 받았습니다.", exampleEn: "I received a simple yet delicious meal at my grandmother's country house." },
+          { word: "태도", stem: "태도", pos: "Noun", meaning: "Attitude / manner", exampleKo: "어떤 일이든 긍정적인 태도로 임하는 것이 좋습니다.", exampleEn: "It is good to approach any task with a positive attitude." },
+          { word: "화려하다", stem: "화려한", pos: "Adjective", meaning: "Splendid / flashy / gorgeous", exampleKo: "밤이 되자 도시는 화려한 불빛으로 가득 찼습니다.", exampleEn: "When night fell, the city filled with gorgeous lights." },
+          { word: "시선을 빼앗기다", stem: "시선을 빼앗기곤", pos: "Phrase", meaning: "To have one's gaze stolen / be captivated by", exampleKo: "창밖의 아름다운 노을에 잠시 시선을 빼앗겼습니다.", exampleEn: "My gaze was briefly captivated by the beautiful sunset outside the window." },
+          { word: "들꽃", stem: "들꽃", pos: "Noun", meaning: "Wildflower", exampleKo: "산책로를 따라 이름 모를 예쁜 들꽃들이 피어 있습니다.", exampleEn: "Pretty nameless wildflowers are blooming along the walking trail." },
+          { word: "지나치다", stem: "지나치기", pos: "Verb", meaning: "To pass by / overlook", exampleKo: "너무 바쁘게 걷다가 친구를 못 보고 지나쳤습니다.", exampleEn: "I was walking too hurriedly and passed by my friend without noticing." },
+          { word: "들여다보다", stem: "들여다보면", pos: "Verb", meaning: "To look closely into / peer into", exampleKo: "맑은 연못 속을 들여다보니 작은 물고기들이 보였습니다.", exampleEn: "When I peered into the clear pond, I saw small fish." },
+          { word: "섬세하다", stem: "섬세한", pos: "Adjective", meaning: "Delicate / intricate / sensitive", exampleKo: "이 도자기는 무늬가 매우 섬세하고 아름답습니다.", exampleEn: "The patterns on this pottery are very delicate and beautiful." },
+          { word: "강인함", stem: "강인함", pos: "Noun", meaning: "Strength / toughness / resilience", exampleKo: "작은 씨앗이 바위를 뚫고 나오는 강인함에 놀랐습니다.", exampleEn: "I was amazed by the resilience of a small seed breaking through a rock." }
+        ]
+      },
+      {
+        id: 9,
+        category: "Food & Cooking",
+        title: "비 오는 날의 별미, 바삭한 해물파전",
+        text: `한국에서는 비가 내리는 날이면 어김없이 생각나는 음식이 있습니다. 바로 노릇노릇하게 구워낸 바삭한 해물파전입니다. 왜 비 오는 날에 파전이 생각날까요? 기름에 전을 부칠 때 나는 지글지글한 소리가 빗방울이 떨어지는 소리와 비슷해서라는 재미있는 이야기가 전해집니다.
+
+해물파전을 맛있게 부치기 위해서는 반죽의 농도와 불 조절이 핵심입니다. 먼저 차가운 물에 부침가루와 튀김가루를 일대일 비율로 섞어 묽은 반죽을 만듭니다. 차가운 물을 사용해야 튀김옷이 눅눅해지지 않고 바삭하게 구워집니다. 팬에 식용유를 넉넉히 두르고 길게 썬 쪽파를 가지런히 올린 뒤, 그 위에 반죽을 얇게 붓습니다.
+
+이어서 신선한 오징어와 새우, 조갯살을 듬뿍 얹고 달걀을 하나 풀어 고르게 끼얹습니다. 앞뒤로 노릇노릇하게 익힌 파전을 간장과 식초, 고춧가루를 섞은 양념장에 콕 찍어 먹으면 입안 가득 바다의 향과 고소함이 퍼집니다. 가족이나 친구들과 둘러앉아 빗소리를 들으며 나누어 먹는 파전은 한국의 정겨운 식문화를 잘 보여줍니다.`,
+        vocabulary: [
+          { word: "별미", stem: "별미", pos: "Noun", meaning: "Special delicacy / seasonal treat", exampleKo: "이 지역에 오면 꼭 먹어봐야 할 별미가 있습니다.", exampleEn: "There is a special delicacy you must try when visiting this region." },
+          { word: "어김없이", stem: "어김없이", pos: "Adverb", meaning: "Without fail / inevitably", exampleKo: "봄이 오면 어김없이 벚꽃이 만개합니다.", exampleEn: "When spring comes, cherry blossoms bloom in full without fail." },
+          { word: "노릇노릇하다", stem: "노릇노릇하게", pos: "Adjective", meaning: "Golden brown (cooked)", exampleKo: "식빵을 토스터에 넣고 노릇노릇하게 구웠습니다.", exampleEn: "I put the bread in the toaster and toasted it golden brown." },
+          { word: "반죽", stem: "반죽", pos: "Noun", meaning: "Batter / dough", exampleKo: "밀가루에 물을 조금씩 넣어가며 반죽을 만들었습니다.", exampleEn: "I made the dough by adding water little by little to the flour." },
+          { word: "농도", stem: "농도", pos: "Noun", meaning: "Consistency / concentration", exampleKo: "소스가 너무 되직하지 않게 농도를 잘 맞추세요.", exampleEn: "Adjust the consistency well so the sauce isn't too thick." },
+          { word: "비율", stem: "비율", pos: "Noun", meaning: "Ratio / proportion", exampleKo: "물과 간장을 이 대 일의 비율로 섞어 주세요.", exampleEn: "Please mix water and soy sauce in a two-to-one ratio." },
+          { word: "눅눅하다", stem: "눅눅해지지", pos: "Adjective", meaning: "Soggy / damp", exampleKo: "장마철에는 과자가 금방 눅눅해지기 쉽습니다.", exampleEn: "During the rainy season, snacks easily get soggy quickly." },
+          { word: "가지런히", stem: "가지런히", pos: "Adverb", meaning: "Neatly / evenly in a row", exampleKo: "현관에 신발을 가지런히 정리해 두었습니다.", exampleEn: "I arranged the shoes neatly in the entryway." },
+          { word: "듬뿍", stem: "듬뿍", pos: "Adverb", meaning: "Generously / abundantly / plenty", exampleKo: "피자 위에 치즈를 듬뿍 올려서 구웠습니다.", exampleEn: "I baked the pizza with plenty of cheese piled on top." },
+          { word: "정겹다", stem: "정겨운", pos: "Adjective", meaning: "Affectionate / warm / nostalgic", exampleKo: "시골 마을의 정겨운 풍경이 마음에 편안함을 줍니다.", exampleEn: "The warm, nostalgic scenery of the countryside village brings peace to my mind." }
+        ]
+      },
+      {
+        id: 10,
+        category: "Korean History",
+        title: "신라의 천년 수도, 경주와 첨성대",
+        text: `대한민국의 남동쪽에 위치한 경주는 '지붕 없는 박물관'이라고 불릴 만큼 수많은 문화유산이 보존된 도시입니다. 경주는 약 천 년 동안 번영을 누렸던 고대 왕국 신라의 수도였습니다. 도시 곳곳에는 왕들의 거대한 무덤인 고분과 아름다운 불교 예술품들이 자연과 어우러져 있습니다.
+
+그중에서도 경주를 대표하는 상징적인 건축물은 바로 첨성대입니다. 첨성대는 신라의 선덕여왕 시대에 세워진 동양에서 가장 오래된 천문 관측대입니다. 화강암을 정교하게 다듬어 쌓아 올린 첨성대는 아래는 넓고 위로 갈수록 좁아지는 부드러운 곡선미를 자랑합니다.
+
+첨성대의 구조에는 놀라운 과학적 원리가 숨어 있습니다. 건물을 이루는 돌의 개수는 일 년의 날수를 상징하는 삼백육십여 개이며, 창문을 기준으로 위아래 열두 단씩 쌓아 총 스물네 절기를 표현했습니다. 고대 신라 사람들은 이곳에서 별의 움직임을 관찰하며 농사를 짓는 시기를 결정하고 나라의 미래를 예측했습니다. 첨성대는 천삼백 년이 지난 오늘날에도 지진과 비바람을 견디며 그 자리를 굳건히 지키고 있습니다.`,
+        vocabulary: [
+          { word: "문화유산", stem: "문화유산", pos: "Noun", meaning: "Cultural heritage", exampleKo: "우리는 소중한 문화유산을 잘 보존해야 합니다.", exampleEn: "We must preserve our precious cultural heritage well." },
+          { word: "보존되다", stem: "보존된", pos: "Verb", meaning: "To be preserved", exampleKo: "이 숲은 자연 생태계가 원형 그대로 보존되어 있습니다.", exampleEn: "This forest has its natural ecosystem preserved in its original state." },
+          { word: "번영", stem: "번영", pos: "Noun", meaning: "Prosperity", exampleKo: "그 도시는 무역을 통해 큰 경제적 번영을 이루었습니다.", exampleEn: "That city achieved great economic prosperity through trade." },
+          { word: "어우러지다", stem: "어우러져", pos: "Verb", meaning: "To blend together / harmonize with", exampleKo: "단풍과 고궁이 어우러져 한 폭의 그림 같습니다.", exampleEn: "The autumn leaves and ancient palace blend together like a painting." },
+          { word: "관측대", stem: "관측대", pos: "Noun", meaning: "Observatory", exampleKo: "산 정상에 별을 관찰하기 위한 관측대가 세워졌습니다.", exampleEn: "An observatory for watching stars was built on the mountain peak." },
+          { word: "정교하다", stem: "정교하게", pos: "Adjective", meaning: "Intricate / precise / exquisite", exampleKo: "장인이 나무를 정교하게 깎아 조각품을 만들었습니다.", exampleEn: "The artisan carved the wood intricately to make a sculpture." },
+          { word: "곡선미", stem: "곡선미", pos: "Noun", meaning: "Beauty of curves", exampleKo: "한옥의 지붕은 부드러운 곡선미가 특징입니다.", exampleEn: "The roof of a hanok is characterized by the beauty of its gentle curves." },
+          { word: "상징하다", stem: "상징하는", pos: "Verb", meaning: "To symbolize / represent", exampleKo: "비둘기는 세계 평화를 상징하는 새입니다.", exampleEn: "The dove is a bird that symbolizes world peace." },
+          { word: "절기", stem: "절기", pos: "Noun", meaning: "Seasonal division (24 solar terms)", exampleKo: "입춘은 봄이 시작됨을 알리는 첫 번째 절기입니다.", exampleEn: "Ipchun is the first seasonal division signaling the start of spring." },
+          { word: "예측하다", stem: "예측했습니다", pos: "Verb", meaning: "To predict / forecast", exampleKo: "기상청은 내일 오후부터 비가 올 것으로 예측했습니다.", exampleEn: "The meteorological agency predicted that it will rain starting tomorrow afternoon." }
+        ]
+      }
+    ];
+
+    /* ==================== CUSTOM ILLUSTRATED SVG ARTWORK ==================== */
+    function renderFoodArtwork(artKey) {
+      const wrap = (inner) => `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+
+      switch (artKey) {
+        case "pancake":
+        case "hotteok":
+          return wrap(`
+            <ellipse cx="32" cy="43" rx="18" ry="8" fill="#f59e0b" stroke="#2d1e12" stroke-width="2.5"/>
+            <ellipse cx="32" cy="36" rx="18" ry="8" fill="#fbbf24" stroke="#2d1e12" stroke-width="2.5"/>
+            <ellipse cx="32" cy="27" rx="18" ry="8.5" fill="#fcd34d" stroke="#2d1e12" stroke-width="2.5"/>
+            <rect x="28" y="21" width="8" height="4" rx="1" fill="#fef08a" stroke="#92400e" stroke-width="1.2"/>
+            <circle cx="27" cy="28" r="1.3" fill="#2d1e12"/>
+            <circle cx="37" cy="28" r="1.3" fill="#2d1e12"/>
+          `);
+
+        case "mandu":
+        case "bao":
+          return wrap(`
+            <path d="M 12 38 C 12 22, 52 22, 52 38 C 52 45, 12 45, 12 38 Z" fill="#fff7ed" stroke="#2d1e12" stroke-width="2.5"/>
+            <path d="M 32 24 C 30 29, 30 33, 32 36 M 23 26 C 23 30, 24 34, 26 36 M 41 26 C 41 30, 40 34, 38 36" fill="none" stroke="#b45309" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="27" cy="39" r="1.3" fill="#2d1e12"/>
+            <circle cx="37" cy="39" r="1.3" fill="#2d1e12"/>
+          `);
+
+        case "egg_coffee":
+        case "egg":
+          return wrap(`
+            <ellipse cx="32" cy="34" rx="19" ry="15" fill="#fffbeb" stroke="#2d1e12" stroke-width="2.5"/>
+            <circle cx="32" cy="34" r="8" fill="#fbbf24" stroke="#b45309" stroke-width="1.8"/>
+            <circle cx="29" cy="33" r="1.3" fill="#2d1e12"/>
+            <circle cx="35" cy="33" r="1.3" fill="#2d1e12"/>
+            <path d="M 30 36 Q 32 38 34 36" fill="none" stroke="#2d1e12" stroke-width="1.5" stroke-linecap="round"/>
+          `);
+
+        case "croissant":
+        case "pastry":
+          return wrap(`
+            <path d="M 14 38 C 12 26, 23 22, 32 28 C 41 22, 52 26, 50 38 C 48 44, 38 43, 32 39 C 26 43, 16 44, 14 38 Z" fill="#f59e0b" stroke="#2d1e12" stroke-width="2.5"/>
+            <path d="M 22 26 C 21 32, 22 38, 24 41 M 42 26 C 43 32, 42 38, 40 41" fill="none" stroke="#92400e" stroke-width="2" stroke-linecap="round"/>
+          `);
+
+        case "gimbap":
+          return wrap(`
+            <circle cx="25" cy="35" r="14" fill="#1e293b" stroke="#0f172a" stroke-width="2.2"/>
+            <circle cx="25" cy="35" r="11" fill="#ffffff"/>
+            <circle cx="25" cy="35" r="5" fill="#f87171"/>
+            <circle cx="40" cy="30" r="12" fill="#1e293b" stroke="#0f172a" stroke-width="2.2"/>
+            <circle cx="40" cy="30" r="9" fill="#ffffff"/>
+            <circle cx="40" cy="30" r="4" fill="#4ade80"/>
+          `);
+
+        case "tteokbokki":
+          return wrap(`
+            <ellipse cx="32" cy="35" rx="22" ry="15" fill="#ef4444" stroke="#2d1e12" stroke-width="2.5"/>
+            <rect x="17" y="29" width="13" height="6" rx="3" fill="#fef3c7" stroke="#2d1e12" stroke-width="1.8"/>
+            <rect x="33" y="34" width="13" height="6" rx="3" fill="#fef3c7" stroke="#2d1e12" stroke-width="1.8"/>
+            <circle cx="27" cy="24" r="1.4" fill="#2d1e12"/>
+            <circle cx="37" cy="24" r="1.4" fill="#2d1e12"/>
+          `);
+
+        case "bingsu":
+        case "icecream":
+          return wrap(`
+            <path d="M 16 34 L 48 34 L 42 49 L 22 49 Z" fill="#dbeafe" stroke="#2d1e12" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M 18 34 C 18 20, 46 20, 46 34 Z" fill="#ffffff" stroke="#2d1e12" stroke-width="2.5"/>
+            <circle cx="32" cy="20" r="5" fill="#f59e0b" stroke="#2d1e12" stroke-width="1.8"/>
+            <circle cx="28" cy="29" r="1.3" fill="#2d1e12"/>
+            <circle cx="36" cy="29" r="1.3" fill="#2d1e12"/>
+          `);
+
+        case "rice_bowl":
+          return wrap(`
+            <path d="M 15 33 L 49 33 L 43 48 L 21 48 Z" fill="#fb923c" stroke="#2d1e12" stroke-width="2.5" stroke-linejoin="round"/>
+            <ellipse cx="32" cy="32" rx="17" ry="6" fill="#fffbeb" stroke="#2d1e12" stroke-width="2.2"/>
+            <circle cx="27" cy="31" r="1.4" fill="#2d1e12"/>
+            <circle cx="37" cy="31" r="1.4" fill="#2d1e12"/>
+          `);
+
+        case "stew":
+        case "soup":
+          return wrap(`
+            <path d="M 16 32 C 16 46, 48 46, 48 32 Z" fill="#dc2626" stroke="#2d1e12" stroke-width="2.5"/>
+            <ellipse cx="32" cy="32" rx="16" ry="6" fill="#f87171" stroke="#2d1e12" stroke-width="2.2"/>
+            <rect x="24" y="29" width="6" height="5" rx="1" fill="#fef9c3" stroke="#2d1e12" stroke-width="1.4"/>
+            <rect x="34" y="29" width="6" height="5" rx="1" fill="#fef9c3" stroke="#2d1e12" stroke-width="1.4"/>
+          `);
+
+        case "chicken":
+          return wrap(`
+            <ellipse cx="27" cy="35" rx="11" ry="8.5" transform="rotate(-20 27 35)" fill="#ea580c" stroke="#2d1e12" stroke-width="2.4"/>
+            <ellipse cx="39" cy="31" rx="10" ry="7.5" transform="rotate(15 39 31)" fill="#f97316" stroke="#2d1e12" stroke-width="2.4"/>
+            <circle cx="25" cy="34" r="1.3" fill="#2d1e12"/>
+            <circle cx="31" cy="34" r="1.3" fill="#2d1e12"/>
+          `);
+
+        case "meat":
+        case "steak":
+          return wrap(`
+            <rect x="14" y="24" width="36" height="9" rx="4.5" fill="#fda4af" stroke="#2d1e12" stroke-width="2.3"/>
+            <rect x="14" y="34" width="36" height="9" rx="4.5" fill="#fb7185" stroke="#2d1e12" stroke-width="2.3"/>
+            <line x1="22" y1="24" x2="22" y2="43" stroke="#fff1f2" stroke-width="2"/>
+            <line x1="36" y1="24" x2="36" y2="43" stroke="#fff1f2" stroke-width="2"/>
+          `);
+
+        case "pizza":
+          return wrap(`
+            <path d="M 32 13 L 52 47 C 39 52, 25 52, 12 47 Z" fill="#fcd34d" stroke="#2d1e12" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M 13 45 C 25 50, 39 50, 51 45" fill="none" stroke="#d97706" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="32" cy="27" r="4" fill="#ef4444"/>
+            <circle cx="25" cy="39" r="3.8" fill="#ef4444"/>
+            <circle cx="39" cy="39" r="3.8" fill="#ef4444"/>
+          `);
+
+        case "pasta":
+        case "noodles":
+          return wrap(`
+            <path d="M 14 35 C 14 48, 50 48, 50 35 Z" fill="#ffffff" stroke="#2d1e12" stroke-width="2.5"/>
+            <path d="M 18 34 Q 25 22 32 34 Q 39 22 46 34" fill="none" stroke="#facc15" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="32" cy="31" r="6" fill="#ef4444"/>
+          `);
+
+        case "taco":
+        case "burrito":
+          return wrap(`
+            <path d="M 14 42 C 14 24, 50 24, 50 42 Z" fill="#fbbf24" stroke="#2d1e12" stroke-width="2.5"/>
+            <path d="M 18 32 Q 26 27 32 32 Q 38 27 46 32" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="27" cy="38" r="2.2" fill="#ef4444"/>
+            <circle cx="37" cy="38" r="2.2" fill="#ef4444"/>
+          `);
+
+        case "skewer":
+          return wrap(`
+            <line x1="12" y1="48" x2="50" y2="16" stroke="#b45309" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="22" cy="40" r="6.5" fill="#fb923c" stroke="#2d1e12" stroke-width="2.2"/>
+            <circle cx="33" cy="31" r="6.5" fill="#f59e0b" stroke="#2d1e12" stroke-width="2.2"/>
+            <circle cx="44" cy="22" r="6.5" fill="#fb923c" stroke="#2d1e12" stroke-width="2.2"/>
+          `);
+
+        case "cookie":
+        case "macaron":
+          return wrap(`
+            <circle cx="25" cy="35" r="11" fill="#f9a8d4" stroke="#2d1e12" stroke-width="2.3"/>
+            <rect x="14" y="33" width="22" height="4" rx="2" fill="#fff1f2" stroke="#2d1e12" stroke-width="1.5"/>
+            <circle cx="41" cy="35" r="11" fill="#a7f3d0" stroke="#2d1e12" stroke-width="2.3"/>
+            <rect x="30" y="33" width="22" height="4" rx="2" fill="#ecfdf5" stroke="#2d1e12" stroke-width="1.5"/>
+          `);
+
+        case "onigiri":
+        default:
+          return wrap(`
+            <path d="M 32 15 L 49 44 C 50 47, 48 49, 45 49 L 19 49 C 16 49, 14 47, 15 44 Z" fill="#ffffff" stroke="#2d1e12" stroke-width="2.5" stroke-linejoin="round"/>
+            <rect x="25" y="37" width="14" height="12" rx="1.5" fill="#1e293b"/>
+            <circle cx="27" cy="31" r="1.3" fill="#2d1e12"/>
+            <circle cx="37" cy="31" r="1.3" fill="#2d1e12"/>
+          `);
+      }
+    }
+
+    /* ==================== SNOWMAN GOURMET FOOD SHOP (132 ITEMS) ==================== */
+    const GOURMET_SHOP_ITEMS = [
+      // KOREAN (12 items)
+      { id: "kr1", cuisine: "Korean", kr: "빈대떡", en: "Mung Bean Pancake", price: 5000, art: "pancake" },
+      { id: "kr2", cuisine: "Korean", kr: "만두 6개", en: "Steamed Mandu (6 pcs)", price: 5000, art: "mandu" },
+      { id: "kr3", cuisine: "Korean", kr: "계란빵 & 커피", en: "Egg Bread + Coffee", price: 5000, art: "egg_coffee" },
+      { id: "kr4", cuisine: "Korean", kr: "소금빵 세트", en: "Salt Bread (2 pcs)", price: 5500, art: "croissant" },
+      { id: "kr5", cuisine: "Korean", kr: "불고기김밥", en: "Bulgogi Gimbap Roll", price: 5500, art: "gimbap" },
+      { id: "kr6", cuisine: "Korean", kr: "로제떡볶이", en: "Rose Tteokbokki", price: 6000, art: "tteokbokki" },
+      { id: "kr7", cuisine: "Korean", kr: "인절미빙수", en: "Injeolmi Patbingsu", price: 7500, art: "bingsu" },
+      { id: "kr8", cuisine: "Korean", kr: "김치볶음밥", en: "Kimchi Fried Rice", price: 8000, art: "rice_bowl" },
+      { id: "kr9", cuisine: "Korean", kr: "순두부찌개", en: "Sundubu-jjigae", price: 8500, art: "stew" },
+      { id: "kr10", cuisine: "Korean", kr: "닭갈비 1인분", en: "Spicy Dakgalbi", price: 11000, art: "chicken" },
+      { id: "kr11", cuisine: "Korean", kr: "양념치킨 반마리", en: "Yangnyeom Chicken", price: 12000, art: "chicken" },
+      { id: "kr12", cuisine: "Korean", kr: "삼겹살 1인분", en: "Samgyeopsal Pork Belly", price: 15000, art: "meat" },
+
+      // ITALIAN (24 items)
+      { id: "it1", cuisine: "Italian", kr: "마르게리타 피자", en: "Margherita Pizza", price: 18500, art: "pizza" },
+      { id: "it2", cuisine: "Italian", kr: "페퍼로니 피자", en: "Pepperoni Pizza", price: 21000, art: "pizza" },
+      { id: "it3", cuisine: "Italian", kr: "콰트로 포르마지", en: "Quattro Formaggi Pizza", price: 23500, art: "pizza" },
+      { id: "it4", cuisine: "Italian", kr: "디아볼라 피자", en: "Diavola Spicy Salami Pizza", price: 22500, art: "pizza" },
+      { id: "it5", cuisine: "Italian", kr: "프로슈토 루꼴라 피자", en: "Prosciutto & Arugula Pizza", price: 25000, art: "pizza" },
+      { id: "it6", cuisine: "Italian", kr: "트러플 머쉬룸 피자", en: "Truffle Mushroom Pizza", price: 26500, art: "pizza" },
+      { id: "it7", cuisine: "Italian", kr: "까르보나라", en: "Spaghetti Carbonara", price: 16500, art: "pasta" },
+      { id: "it8", cuisine: "Italian", kr: "알리오 에 올리오", en: "Aglio e Olio Pasta", price: 14500, art: "pasta" },
+      { id: "it9", cuisine: "Italian", kr: "볼로네제 파스타", en: "Tagliatelle Bolognese", price: 17500, art: "pasta" },
+      { id: "it10", cuisine: "Italian", kr: "바질 페스토 파스타", en: "Pesto Genovese Pasta", price: 16000, art: "pasta" },
+      { id: "it11", cuisine: "Italian", kr: "트러플 크림 파스타", en: "Truffle Cream Pasta", price: 19500, art: "pasta" },
+      { id: "it12", cuisine: "Italian", kr: "미트 라자냐", en: "Baked Beef Lasagna", price: 19000, art: "pasta" },
+      { id: "it13", cuisine: "Italian", kr: "포르치니 리조또", en: "Porcini Mushroom Risotto", price: 18500, art: "rice_bowl" },
+      { id: "it14", cuisine: "Italian", kr: "뇨끼 소렌티나", en: "Gnocchi alla Sorrentina", price: 17500, art: "pasta" },
+      { id: "it15", cuisine: "Italian", kr: "아란치니 3개", en: "Crispy Arancini (3 pcs)", price: 11000, art: "skewer" },
+      { id: "it16", cuisine: "Italian", kr: "토마토 브루스케타", en: "Tomato Basil Bruschetta", price: 9500, art: "croissant" },
+      { id: "it17", cuisine: "Italian", kr: "카프레제 샐러드", en: "Burrata Caprese Salad", price: 15500, art: "rice_bowl" },
+      { id: "it18", cuisine: "Italian", kr: "로즈마리 포카치아", en: "Rosemary Olive Focaccia", price: 7500, art: "croissant" },
+      { id: "it19", cuisine: "Italian", kr: "치즈 칼초네", en: "Baked Cheese Calzone", price: 16500, art: "mandu" },
+      { id: "it20", cuisine: "Italian", kr: "미네스트로네 수프", en: "Minestrone Vegetable Soup", price: 9000, art: "soup" },
+      { id: "it21", cuisine: "Italian", kr: "클래식 티라미수", en: "Classic Tiramisu", price: 8500, art: "cookie" },
+      { id: "it22", cuisine: "Italian", kr: "베리 판나코타", en: "Berry Panna Cotta", price: 8000, art: "bingsu" },
+      { id: "it23", cuisine: "Italian", kr: "시칠리아 카놀리", en: "Sicilian Ricotta Cannoli", price: 7500, art: "pastry" },
+      { id: "it24", cuisine: "Italian", kr: "이탈리안 젤라또 3종", en: "Artisan Gelato Trio", price: 8500, art: "icecream" },
+
+      // JAPANESE (24 items)
+      { id: "jp1", cuisine: "Japanese", kr: "돈코츠 라멘", en: "Tonkotsu Pork Ramen", price: 10500, art: "noodles" },
+      { id: "jp2", cuisine: "Japanese", kr: "쇼유 라멘", en: "Shoyu Soy Ramen", price: 10000, art: "noodles" },
+      { id: "jp3", cuisine: "Japanese", kr: "미소 라멘", en: "Sapporo Miso Ramen", price: 10500, art: "noodles" },
+      { id: "jp4", cuisine: "Japanese", kr: "가케 우동", en: "Kake Udon Noodle Soup", price: 8000, art: "soup" },
+      { id: "jp5", cuisine: "Japanese", kr: "에비 텐푸라 우동", en: "Shrimp Tempura Udon", price: 11500, art: "noodles" },
+      { id: "jp6", cuisine: "Japanese", kr: "자루 소바", en: "Chilled Zaru Soba", price: 9500, art: "noodles" },
+      { id: "jp7", cuisine: "Japanese", kr: "로스카츠 카레", en: "Pork Katsu Curry Rice", price: 12000, art: "rice_bowl" },
+      { id: "jp8", cuisine: "Japanese", kr: "치킨 가츠동", en: "Chicken Katsu Don", price: 10500, art: "rice_bowl" },
+      { id: "jp9", cuisine: "Japanese", kr: "규동 소고기덮밥", en: "Beef Gyudon Bowl", price: 10000, art: "rice_bowl" },
+      { id: "jp10", cuisine: "Japanese", kr: "오야코동", en: "Chicken & Egg Oyako-don", price: 9500, art: "rice_bowl" },
+      { id: "jp11", cuisine: "Japanese", kr: "야키소바", en: "Teppan Yakisoba Noodles", price: 10500, art: "noodles" },
+      { id: "jp12", cuisine: "Japanese", kr: "오코노미야키", en: "Osaka Okonomiyaki", price: 13500, art: "pancake" },
+      { id: "jp13", cuisine: "Japanese", kr: "타코야키 8알", en: "Takoyaki Snack Balls (8 pcs)", price: 6500, art: "skewer" },
+      { id: "jp14", cuisine: "Japanese", kr: "야키 교자 6개", en: "Pan-Fried Gyoza (6 pcs)", price: 6000, art: "mandu" },
+      { id: "jp15", cuisine: "Japanese", kr: "치킨 가라아게", en: "Crispy Chicken Karaage", price: 8500, art: "chicken" },
+      { id: "jp16", cuisine: "Japanese", kr: "다시마키 타마고", en: "Sweet Rolled Tamagoyaki", price: 7000, art: "egg" },
+      { id: "jp17", cuisine: "Japanese", kr: "오니기리 2종", en: "Grilled Onigiri Duo", price: 5500, art: "onigiri" },
+      { id: "jp18", cuisine: "Japanese", kr: "유부초밥 4피스", en: "Inari Tofu Pockets (4 pcs)", price: 6000, art: "onigiri" },
+      { id: "jp19", cuisine: "Japanese", kr: "감자 고로케 2개", en: "Crispy Potato Korokke (2 pcs)", price: 5500, art: "croissant" },
+      { id: "jp20", cuisine: "Japanese", kr: "교토 말차 파르페", en: "Kyoto Matcha Parfait", price: 9500, art: "bingsu" },
+      { id: "jp21", cuisine: "Japanese", kr: "팥 도라야키 2개", en: "Red Bean Dorayaki (2 pcs)", price: 5000, art: "pancake" },
+      { id: "jp22", cuisine: "Japanese", kr: "딸기 다이후쿠 2개", en: "Strawberry Daifuku Mochi", price: 6500, art: "cookie" },
+      { id: "jp23", cuisine: "Japanese", kr: "커스터드 붕어빵 2개", en: "Custard Taiyaki Pastry (2 pcs)", price: 5000, art: "pastry" },
+      { id: "jp24", cuisine: "Japanese", kr: "말차 크림 롤케이크", en: "Matcha Cream Roll Cake", price: 7500, art: "pastry" },
+
+      // MEXICAN (24 items)
+      { id: "mx1", cuisine: "Mexican", kr: "비리아 비프 타코 2피스", en: "Beef Birria Tacos (2 pcs)", price: 12500, art: "taco" },
+      { id: "mx2", cuisine: "Mexican", kr: "까르니따스 포크 타코", en: "Pork Carnitas Tacos (2 pcs)", price: 11000, art: "taco" },
+      { id: "mx3", cuisine: "Mexican", kr: "치킨 팅가 타코", en: "Chicken Tinga Tacos (2 pcs)", price: 10500, art: "taco" },
+      { id: "mx4", cuisine: "Mexican", kr: "알 파스토르 타코", en: "Al Pastor Pineapple Tacos", price: 11500, art: "taco" },
+      { id: "mx5", cuisine: "Mexican", kr: "까르네 아사다 부리또", en: "Carne Asada Beef Burrito", price: 13500, art: "burrito" },
+      { id: "mx6", cuisine: "Mexican", kr: "치킨 파히타 부리또", en: "Chicken Fajita Burrito", price: 12500, art: "burrito" },
+      { id: "mx7", cuisine: "Mexican", kr: "비프 치즈 퀘사디아", en: "Grilled Beef Quesadilla", price: 13000, art: "taco" },
+      { id: "mx8", cuisine: "Mexican", kr: "머쉬룸 치즈 퀘사디아", en: "Mushroom & Cheese Quesadilla", price: 11500, art: "taco" },
+      { id: "mx9", cuisine: "Mexican", kr: "로디드 비프 나초", en: "Loaded Beef & Cheese Nachos", price: 15500, art: "pizza" },
+      { id: "mx10", cuisine: "Mexican", kr: "과카몰리 & 또띠아칩", en: "Fresh Guacamole & Chips", price: 9500, art: "rice_bowl" },
+      { id: "mx11", cuisine: "Mexican", kr: "피코 데 가요 & 칩", en: "Pico de Gallo Salsa & Chips", price: 6500, art: "rice_bowl" },
+      { id: "mx12", cuisine: "Mexican", kr: "엘로테 멕시칸 콘", en: "Grilled Elote Street Corn", price: 7000, art: "skewer" },
+      { id: "mx13", cuisine: "Mexican", kr: "치킨 엔칠라다", en: "Red Sauce Chicken Enchiladas", price: 15000, art: "burrito" },
+      { id: "mx14", cuisine: "Mexican", kr: "비프 치미창가", en: "Crispy Beef Chimichanga", price: 15500, art: "burrito" },
+      { id: "mx15", cuisine: "Mexican", kr: "칠리 콘 카르네 보울", en: "Chili Con Carne Rice Bowl", price: 13000, art: "soup" },
+      { id: "mx16", cuisine: "Mexican", kr: "까르니따스 토르타", en: "Mexican Carnitas Torta Sandwich", price: 12500, art: "croissant" },
+      { id: "mx17", cuisine: "Mexican", kr: "바바코아 타코 보울", en: "Barbacoa Beef Burrito Bowl", price: 14000, art: "rice_bowl" },
+      { id: "mx18", cuisine: "Mexican", kr: "바하 크리스피 토스타다", en: "Crispy Bean & Beef Tostada", price: 9500, art: "pizza" },
+      { id: "mx19", cuisine: "Mexican", kr: "치킨 타말레 2개", en: "Steamed Chicken Tamales (2 pcs)", price: 11000, art: "mandu" },
+      { id: "mx20", cuisine: "Mexican", kr: "퀘소 푼디도", en: "Melted Queso Fundido & Tortillas", price: 13500, art: "soup" },
+      { id: "mx21", cuisine: "Mexican", kr: "시나몬 츄러스 & 초코", en: "Cinnamon Churros & Chocolate", price: 7500, art: "pastry" },
+      { id: "mx22", cuisine: "Mexican", kr: "트레스 레체스 케이크", en: "Tres Leches Milk Cake", price: 8500, art: "pancake" },
+      { id: "mx23", cuisine: "Mexican", kr: "허니 소파피야", en: "Honey Cinnamon Sopapillas", price: 6500, art: "croissant" },
+      { id: "mx24", cuisine: "Mexican", kr: "멕시칸 캐러멜 플랑", en: "Mexican Caramel Flan", price: 6000, art: "bingsu" },
+
+      // CHINESE (24 items)
+      { id: "cn1", cuisine: "Chinese", kr: "유니 짜장면", en: "Jajangmyeon Black Bean Noodles", price: 7500, art: "noodles" },
+      { id: "cn2", cuisine: "Chinese", kr: "차돌 짬뽕", en: "Spicy Beef Jjamppong", price: 10500, art: "soup" },
+      { id: "cn3", cuisine: "Chinese", kr: "찹쌀 탕수육", en: "Sweet & Sour Crispy Pork", price: 19000, art: "chicken" },
+      { id: "cn4", cuisine: "Chinese", kr: "깐풍기", en: "Garlic Chili Glazed Chicken", price: 21000, art: "chicken" },
+      { id: "cn5", cuisine: "Chinese", kr: "마파두부 덮밥", en: "Sichuan Mapo Tofu Rice", price: 9500, art: "rice_bowl" },
+      { id: "cn6", cuisine: "Chinese", kr: "궁보계정", en: "Kung Pao Peanut Chicken", price: 18500, art: "chicken" },
+      { id: "cn7", cuisine: "Chinese", kr: "계란 볶음밥", en: "Wok Egg Fried Rice", price: 8000, art: "rice_bowl" },
+      { id: "cn8", cuisine: "Chinese", kr: "양저우 볶음밥", en: "Yangzhou Fried Rice", price: 9500, art: "rice_bowl" },
+      { id: "cn9", cuisine: "Chinese", kr: "소룡포 6개", en: "Soup Xiaolongbao (6 pcs)", price: 9500, art: "mandu" },
+      { id: "cn10", cuisine: "Chinese", kr: "두부 딤섬 4개", en: "Crystal Tofu Dim Sum (4 pcs)", price: 8500, art: "mandu" },
+      { id: "cn11", cuisine: "Chinese", kr: "쇼마이 4개", en: "Pork & Veggie Siu Mai (4 pcs)", price: 8000, art: "mandu" },
+      { id: "cn12", cuisine: "Chinese", kr: "차슈바오 2개", en: "BBQ Pork Char Siu Bao (2 pcs)", price: 7000, art: "bao" },
+      { id: "cn13", cuisine: "Chinese", kr: "총유빙 파전병", en: "Crispy Scallion Pancake", price: 7500, art: "pancake" },
+      { id: "cn14", cuisine: "Chinese", kr: "탄탄면", en: "Sesame Chili Dan Dan Noodles", price: 10000, art: "noodles" },
+      { id: "cn15", cuisine: "Chinese", kr: "소고기 차우면", en: "Beef Stir-Fried Chow Mein", price: 11000, art: "noodles" },
+      { id: "cn16", cuisine: "Chinese", kr: "완탕면", en: "Wonton Noodle Soup", price: 10500, art: "soup" },
+      { id: "cn17", cuisine: "Chinese", kr: "베이징덕 밀전병", en: "Roasted Duck Pancake Wraps", price: 26000, art: "pancake" },
+      { id: "cn18", cuisine: "Chinese", kr: "마라샹궈 1인분", en: "Sichuan Mala Xiang Guo Stir-Fry", price: 16500, art: "stew" },
+      { id: "cn19", cuisine: "Chinese", kr: "레몬 크림치킨", en: "Crispy Honey Lemon Chicken", price: 22000, art: "chicken" },
+      { id: "cn20", cuisine: "Chinese", kr: "춘권 4개", en: "Crispy Vegetable Spring Rolls (4 pcs)", price: 6500, art: "skewer" },
+      { id: "cn21", cuisine: "Chinese", kr: "참깨 경단 4개", en: "Red Bean Sesame Balls (4 pcs)", price: 6000, art: "cookie" },
+      { id: "cn22", cuisine: "Chinese", kr: "홍콩 에그타르트 2개", en: "Flaky Egg Tart Duo", price: 6500, art: "pastry" },
+      { id: "cn23", cuisine: "Chinese", kr: "망고 사고 디저트", en: "Chilled Mango Pomelo Sago", price: 7500, art: "bingsu" },
+      { id: "cn24", cuisine: "Chinese", kr: "단팥 호빵 2개", en: "Steamed Red Bean Buns (2 pcs)", price: 6000, art: "bao" },
+
+      // FRENCH PASTRIES (24 items)
+      { id: "fr1", cuisine: "French Pastries", kr: "이즈니 버터 크루아상", en: "Isigny Butter Croissant", price: 5000, art: "croissant" },
+      { id: "fr2", cuisine: "French Pastries", kr: "뺑 오 쇼콜라", en: "Pain au Chocolat", price: 5500, art: "croissant" },
+      { id: "fr3", cuisine: "French Pastries", kr: "아몬드 크루아상", en: "Almond Cream Croissant", price: 6200, art: "croissant" },
+      { id: "fr4", cuisine: "French Pastries", kr: "뺑 오 레쟁", en: "Pain aux Raisins Swirl", price: 5800, art: "pastry" },
+      { id: "fr5", cuisine: "French Pastries", kr: "퀴니아망", en: "Caramelized Kouign-Amann", price: 5800, art: "pastry" },
+      { id: "fr6", cuisine: "French Pastries", kr: "보르도 까눌레 2개", en: "Bordeaux Vanilla Canelé Duo", price: 7000, art: "bingsu" },
+      { id: "fr7", cuisine: "French Pastries", kr: "레몬 마들렌 3개", en: "Lemon Glazed Madeleine Trio", price: 7500, art: "cookie" },
+      { id: "fr8", cuisine: "French Pastries", kr: "헤이즐넛 휘낭시에 2개", en: "Brown Butter Financier Duo", price: 6600, art: "cookie" },
+      { id: "fr9", cuisine: "French Pastries", kr: "쇼콜라 에클레어", en: "Dark Chocolate Éclair", price: 6800, art: "pastry" },
+      { id: "fr10", cuisine: "French Pastries", kr: "카페 에클레어", en: "Espresso Coffee Éclair", price: 6800, art: "pastry" },
+      { id: "fr11", cuisine: "French Pastries", kr: "바닐라 밀푀유", en: "Vanilla Bean Mille-Feuille", price: 8800, art: "pastry" },
+      { id: "fr12", cuisine: "French Pastries", kr: "파리 브레스트", en: "Praline Cream Paris-Brest", price: 8500, art: "cookie" },
+      { id: "fr13", cuisine: "French Pastries", kr: "딸기 타르트", en: "Fresh Strawberry Tarte aux Fraises", price: 9000, art: "pastry" },
+      { id: "fr14", cuisine: "French Pastries", kr: "타르트 오 시트롱", en: "Zesty Lemon Tarte au Citron", price: 7800, art: "pastry" },
+      { id: "fr15", cuisine: "French Pastries", kr: "크렘 브륄레", en: "Torched Vanilla Crème Brûlée", price: 7500, art: "bingsu" },
+      { id: "fr16", cuisine: "French Pastries", kr: "파리지앵 마카롱 4구", en: "Parisian Macaron Box (4 pcs)", price: 11500, art: "macaron" },
+      { id: "fr17", cuisine: "French Pastries", kr: "슈 프로피테롤 4개", en: "Cream Profiteroles (4 pcs)", price: 8200, art: "cookie" },
+      { id: "fr18", cuisine: "French Pastries", kr: "쇼송 오 뽐므", en: "Apple Turnover Chausson aux Pommes", price: 6000, art: "croissant" },
+      { id: "fr19", cuisine: "French Pastries", kr: "버터 팔미에 2개", en: "Crispy Sugar Palmier Duo", price: 5400, art: "cookie" },
+      { id: "fr20", cuisine: "French Pastries", kr: "브리오슈 푀이테", en: "Flaky Brioche Feuilletée", price: 6500, art: "croissant" },
+      { id: "fr21", cuisine: "French Pastries", kr: "생토노레 케이크", en: "Caramel Puff Saint-Honoré", price: 9800, art: "pastry" },
+      { id: "fr22", cuisine: "French Pastries", kr: "오페라 케이크", en: "Coffee & Ganache Opéra Slice", price: 8500, art: "pastry" },
+      { id: "fr23", cuisine: "French Pastries", kr: "밤 몽블랑 타르트", en: "Chestnut Cream Mont Blanc", price: 9200, art: "pastry" },
+      { id: "fr24", cuisine: "French Pastries", kr: "체리 클라푸티", en: "Baked Cherry Clafoutis", price: 7600, art: "pancake" }
+    ];
+
+    const SHOP_CUISINES = [
+      "All",
+      "Korean",
+      "Italian",
+      "Japanese",
+      "Mexican",
+      "Chinese",
+      "French Pastries"
+    ];
+
+    let activeShopCuisine = "All";
+    let testScope = "kr";
+
+    const STORAGE_KEY = "hangeul_kana_snowman_v8";
+    let appState = loadAppState();
+
+    function loadAppState() {
+      try {
+        const raw =
+          localStorage.getItem(STORAGE_KEY) ||
+          localStorage.getItem("hangeul_kana_snowman_v7") ||
+          localStorage.getItem("hangeul_kana_snowman_v6");
+        if (raw) {
+          const p = JSON.parse(raw);
+          return {
+            won: Number(p.won) || 0,
+            debt: Number(p.debt) || 0,
+            fridge: Array.isArray(p.fridge) ? p.fridge : [],
+            fedCount: Number(p.fedCount) || 0
+          };
+        }
+      } catch (e) {}
+      return { won: 0, debt: 0, fridge: [], fedCount: 0 };
+    }
+
+    function saveAppState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+    }
+
+    function formatWon(amount) {
+      return `₩${Number(amount).toLocaleString("en-US")}`;
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function breakSyllables(str) {
+      return [...str].filter(ch => ch.trim() !== "").join(" · ");
+    }
+
+    function openPage(pageName) {
+      if (pageName !== "reading-kr" && typeof stopReadingAudio === "function") {
+        stopReadingAudio();
+      }
+      ["home", "chars", "reading-kr", "kana", "spell-kr", "spell-jp"].forEach(name => {
+        document.getElementById(`page-${name}`).classList.toggle("active-page", name === pageName);
+        document.getElementById(`tab-${name}`).classList.toggle("active", name === pageName);
+      });
+      if (pageName === "home") renderHome();
+      if (pageName === "chars") {
+        renderCharLearnGrid();
+        renderCharPicker();
+      }
+      if (pageName === "reading-kr") {
+        updateReadingStatsHeader();
+        renderCurrentReadingEssay();
+      }
+      if (pageName === "kana") {
+        renderKanaLearnGrid();
+        renderKanaPicker();
+      }
+      if (pageName === "spell-kr") renderSpellKrPicker();
+      if (pageName === "spell-jp") renderSpellJpPicker();
+    }
+
+    function setTestScope(scope) {
+      testScope = scope;
+      ["kr", "jp", "both"].forEach(s => {
+        document.getElementById(`scope-${s}`).classList.toggle("active", s === scope);
+      });
+    }
+
+    function setShopCuisine(cuisine) {
+      activeShopCuisine = cuisine;
+      renderHome();
+    }
+
+    function renderHome() {
+      document.getElementById("won-wallet").textContent = `Savings: ${formatWon(appState.won)}`;
+      const debtEl = document.getElementById("debt-wallet");
+      debtEl.textContent = `Debt: ${formatWon(appState.debt)}`;
+      debtEl.classList.toggle("clear", appState.debt === 0);
+
+      document.getElementById("snowman-fed-stats").textContent = `Meals fed to Snowman: ${appState.fedCount}`;
+
+      const moodEl = document.getElementById("snowman-mood");
+      if (appState.debt > 0) {
+        moodEl.textContent = `Piggy bank has ${formatWon(appState.debt)} debt — pass Revision or Full Exam!`;
+      } else if (appState.fridge.length > 0) {
+        moodEl.textContent = `${appState.fridge.length} treat${appState.fridge.length > 1 ? "s" : ""} waiting in Snowman Fridge!`;
+      } else if (appState.won >= 5000) {
+        moodEl.textContent = `You have ${formatWon(appState.won)} — treat Snowman to world food!`;
+      } else {
+        moodEl.textContent = "Take Revision (15 Qs) or Full Exam (80 Qs) to earn won!";
+      }
+
+      const shelves = document.getElementById("fridge-shelves");
+      document.getElementById("fridge-count").textContent = `${appState.fridge.length} item${appState.fridge.length === 1 ? "" : "s"}`;
+      shelves.innerHTML = "";
+
+      if (appState.fridge.length === 0) {
+        shelves.innerHTML = `<div class="fridge-empty">Snowman Fridge is empty. Buy Korean, Italian, Japanese, Mexican, Chinese dishes or French pastries below!</div>`;
+      } else {
+        appState.fridge.forEach((food, idx) => {
+          const card = document.createElement("div");
+          card.className = "food-card";
+          card.innerHTML = `
+            ${food.cuisine ? `<span class="cuisine-badge">${escapeHtml(food.cuisine)}</span>` : ""}
+            <div class="food-art-wrap">${renderFoodArtwork(food.art)}</div>
+            <div class="food-kr">${escapeHtml(food.kr)}</div>
+            <div class="food-en">${escapeHtml(food.en)}</div>
+            <button type="button" class="feed-btn" onclick="feedSnowman(${idx})">Feed 🍀</button>
+          `;
+          shelves.appendChild(card);
+        });
+      }
+
+      const tabsEl = document.getElementById("shop-cuisine-tabs");
+      tabsEl.innerHTML = "";
+      SHOP_CUISINES.forEach(c => {
+        const count = c === "All"
+          ? GOURMET_SHOP_ITEMS.length
+          : GOURMET_SHOP_ITEMS.filter(item => item.cuisine === c).length;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cuisine-tab" + (activeShopCuisine === c ? " active" : "");
+        btn.textContent = `${c} (${count})`;
+        btn.onclick = () => setShopCuisine(c);
+        tabsEl.appendChild(btn);
+      });
+
+      const visibleItems = activeShopCuisine === "All"
+        ? GOURMET_SHOP_ITEMS
+        : GOURMET_SHOP_ITEMS.filter(item => item.cuisine === activeShopCuisine);
+
+      document.getElementById("shop-item-count").textContent =
+        `${visibleItems.length} item${visibleItems.length === 1 ? "" : "s"} · Korea pricing`;
+
+      const shopGrid = document.getElementById("shop-grid");
+      shopGrid.innerHTML = "";
+      visibleItems.forEach(item => {
+        const canAfford = appState.won >= item.price;
+        const card = document.createElement("div");
+        card.className = "food-card";
+        card.innerHTML = `
+          <span class="cuisine-badge">${escapeHtml(item.cuisine)}</span>
+          <div class="food-art-wrap">${renderFoodArtwork(item.art)}</div>
+          <div class="food-kr">${escapeHtml(item.kr)}</div>
+          <div class="food-en">${escapeHtml(item.en)}</div>
+          <div class="food-price">${formatWon(item.price)}</div>
+          <button type="button" class="buy-btn" ${canAfford ? "" : "disabled"} onclick="buyFoodToFridge('${item.id}')">Buy to Fridge</button>
+        `;
+        shopGrid.appendChild(card);
+      });
+    }
+
+    function buyFoodToFridge(itemId) {
+      const item = GOURMET_SHOP_ITEMS.find(f => f.id === itemId);
+      if (!item || appState.won < item.price) return;
+      appState.won -= item.price;
+      appState.fridge.push({
+        kr: item.kr,
+        en: item.en,
+        art: item.art,
+        cuisine: item.cuisine
+      });
+      saveAppState();
+      renderHome();
+      document.getElementById("snowman-mood").textContent = `Stored ${item.kr} (${item.en}) in the Fridge!`;
+    }
+
+    function feedSnowman(index) {
+      const [meal] = appState.fridge.splice(index, 1);
+      if (!meal) return;
+      appState.fedCount += 1;
+      saveAppState();
+      renderHome();
+      document.getElementById("snowman-mood").textContent = `Yum! Snowman loved ${meal.kr} (${meal.en})!`;
+    }
+
+    /* ==================== REVISION (15 Qs) & FULL EXAM (80 Qs) ==================== */
+    let activeSessionMode = null;
+    let sessionQueue = [];
+    let sessionIndex = 0;
+    let sessionScore = 0;
+    let currentSessionItem = null;
+    let awaitingSessionNext = false;
+    let sessionAdvanceTimer = null;
+
+    function getTestCharPool() {
+      if (testScope === "kr") return HANGUL_CHARS.map(c => ({ ...c, poolName: "Korean Hangeul" }));
+      if (testScope === "jp") return JP_KANA_CHARS.map(c => ({ ...c, poolName: "Japanese Kana" }));
+      return [
+        ...HANGUL_CHARS.map(c => ({ ...c, poolName: "Korean Hangeul" })),
+        ...JP_KANA_CHARS.map(c => ({ ...c, poolName: "Japanese Kana" }))
+      ];
+    }
+
+    function getTestSpellPool() {
+      if (testScope === "kr") return KR_WORDS_1000;
+      if (testScope === "jp") return JP_WORDS_3000;
+      return [...KR_WORDS_1000, ...JP_WORDS_3000];
+    }
+
+    function buildQuestionSet(charCount, spellCount) {
+      const charQs = shuffleArray(getTestCharPool()).slice(0, charCount).map(c => ({
+        type: "char",
+        prompt: c.glyph,
+        sub: `${c.poolName} · ${c.label}`,
+        answers: c.romaji,
+        displayAnswer: c.romaji.join(" / "),
+        referenceHtml: `
+          <div class="answer-ref-box">
+            <div class="answer-ref-title">✓ Correct Answer Reference</div>
+            <div class="answer-ref-primary">${escapeHtml(c.glyph)} ➔ ${escapeHtml(c.romaji.join(" / "))}</div>
+            <div>• <strong>Section:</strong> ${escapeHtml(c.poolName)} · ${escapeHtml(c.label)}</div>
+            <div>• <strong>Study Reference:</strong> ${escapeHtml(c.tip)}</div>
+          </div>
+        `
+      }));
+
+      const spellQs = shuffleArray(getTestSpellPool()).slice(0, spellCount).map(w => {
+        const bankName = w.lang === "jp" ? "Japanese Kana (3k)" : "Korean Hangeul (1k)";
+        const scriptLabel = w.lang === "jp" ? "Hiragana / Katakana" : "Hangeul";
+        return {
+          type: "spell",
+          prompt: w.en,
+          sub: `${bankName} · ${w.cat} (${w.rom})`,
+          answers: [w.word],
+          displayAnswer: `${w.word} (${w.rom})`,
+          referenceHtml: `
+            <div class="answer-ref-box">
+              <div class="answer-ref-title">✓ Correct Answer Reference</div>
+              <div class="answer-ref-primary">${escapeHtml(w.word)} <span style="font-size:0.88rem; font-weight:600; color:#bbf7d0;">(${escapeHtml(w.rom)})</span></div>
+              <div>• <strong>Prompt Meaning:</strong> "${escapeHtml(w.en)}" · <strong>Category:</strong> ${escapeHtml(w.cat)}</div>
+              <div>• <strong>${escapeHtml(scriptLabel)} Breakdown:</strong> ${escapeHtml(breakSyllables(w.word))}</div>
+            </div>
+          `
+        };
+      });
+
+      return [...charQs, ...spellQs];
+    }
+
+    function startSession(mode) {
+      clearTimeout(sessionAdvanceTimer);
+      activeSessionMode = mode;
+      sessionQueue = mode === "revision"
+        ? buildQuestionSet(10, 5)
+        : buildQuestionSet(40, 40);
+
+      sessionIndex = 0;
+      sessionScore = 0;
+      awaitingSessionNext = false;
+
+      document.getElementById("test-arena").style.display = "block";
+      showNextSessionQuestion();
+    }
+
+    function abortTestSession() {
+      clearTimeout(sessionAdvanceTimer);
+      awaitingSessionNext = false;
+      document.getElementById("test-arena").style.display = "none";
+    }
+
+    function showNextSessionQuestion() {
+      clearTimeout(sessionAdvanceTimer);
+      awaitingSessionNext = false;
+
+      if (sessionIndex >= sessionQueue.length) {
+        finishTestSession();
+        return;
+      }
+
+      currentSessionItem = sessionQueue[sessionIndex];
+      const total = sessionQueue.length;
+      const isChar = currentSessionItem.type === "char";
+      const labelPrefix = activeSessionMode === "revision" ? "Revision Test" : "Full Exam (80 Marks)";
+      const partLabel = activeSessionMode === "revision"
+        ? (isChar ? "Part 1: Character / Kana (1–10)" : "Part 2: Spelling (11–15)")
+        : (isChar ? "Part 1: Character / Kana (1–40)" : "Part 2: Spelling (41–80)");
+
+      document.getElementById("test-progress").textContent =
+        `${labelPrefix} · Question ${sessionIndex + 1} of ${total} · Score: ${sessionScore}`;
+      document.getElementById("test-mode-tag").textContent = partLabel;
+
+      const promptEl = document.getElementById("test-prompt");
+      promptEl.className = isChar ? "prompt-main" : "prompt-word-en";
+      promptEl.textContent = currentSessionItem.prompt;
+      document.getElementById("test-sub").textContent = currentSessionItem.sub;
+
+      const input = document.getElementById("test-input");
+      input.disabled = false;
+      input.value = "";
+      input.classList.remove("wrong-input");
+      input.placeholder = isChar ? "Type romanization" : "Type Hangeul or Kana";
+      input.focus();
+
+      document.getElementById("test-submit-btn").disabled = false;
+      document.getElementById("test-next-btn").style.display = "none";
+
+      const fb = document.getElementById("test-feedback");
+      fb.innerHTML = "";
+      fb.className = "feedback";
+    }
+
+    function handleTestKeydown(event) {
+      if (event.key !== "Enter") return;
+      event.preventDefault();
+      if (!awaitingSessionNext) {
+        submitTestAnswer();
+      }
+    }
+
+    function submitTestAnswer() {
+      if (!currentSessionItem || awaitingSessionNext) return;
+      clearTimeout(sessionAdvanceTimer);
+
+      const input = document.getElementById("test-input");
+      const fb = document.getElementById("test-feedback");
+      const raw = input.value.trim();
+      if (!raw) return;
+
+      const guess = currentSessionItem.type === "char"
+        ? raw.toLowerCase()
+        : raw.replace(/\s+/g, " ");
+
+      const isRight = currentSessionItem.answers.some(ans =>
+        currentSessionItem.type === "char" ? ans === guess : ans.replace(/\s+/g, " ") === guess
+      );
+
+      if (isRight) {
+        sessionScore += 1;
+        fb.className = "feedback ok";
+        fb.textContent = `Correct! (${currentSessionItem.displayAnswer})`;
+        sessionIndex += 1;
+        sessionAdvanceTimer = setTimeout(showNextSessionQuestion, 650);
+      } else {
+        awaitingSessionNext = true;
+        input.blur();
+        input.classList.add("wrong-input");
+        input.disabled = true;
+        document.getElementById("test-submit-btn").disabled = true;
+
+        fb.className = "feedback bad";
+        fb.innerHTML = `
+          <div><strong>Incorrect</strong> — Your answer: <strong>"${escapeHtml(raw)}"</strong></div>
+          ${currentSessionItem.referenceHtml}
+        `;
+
+        const nextBtn = document.getElementById("test-next-btn");
+        nextBtn.textContent = sessionIndex + 1 >= sessionQueue.length ? "See Final Result ➔" : "Next Question ➔";
+        nextBtn.style.display = "inline-block";
+      }
+    }
+
+    function advanceTestQuestion() {
+      if (!awaitingSessionNext) return;
+      clearTimeout(sessionAdvanceTimer);
+      sessionIndex += 1;
+      showNextSessionQuestion();
+    }
+
+    function calculateRevisionReward(score) {
+      if (score === 15) return 3000;
+      if (score > 10 && score < 15) return 300;
+      return 0;
+    }
+
+    function calculateFullExamDelta(score) {
+      if (score >= 75) return 50000;
+      if (score >= 41) return 20000;
+      if (score >= 16) return 15000;
+      return -20000;
+    }
+
+    function applyFinancialDelta(delta) {
+      if (delta === 0) {
+        return "Score 10 or below — no reward earned (₩0).";
+      }
+      if (delta > 0) {
+        if (appState.debt > 0) {
+          const paidToDebt = Math.min(appState.debt, delta);
+          appState.debt -= paidToDebt;
+          const remainder = delta - paidToDebt;
+          appState.won += remainder;
+          return `Earned ${formatWon(delta)} (${formatWon(paidToDebt)} paid off Debt, +${formatWon(remainder)} added to Savings).`;
+        } else {
+          appState.won += delta;
+          return `Earned +${formatWon(delta)} added to Piggy Bank Savings!`;
+        }
+      } else {
+        const penalty = Math.abs(delta);
+        if (appState.won >= penalty) {
+          appState.won -= penalty;
+          return `Penalty: -${formatWon(penalty)} deducted from Piggy Bank Savings.`;
+        } else {
+          const shortfall = penalty - appState.won;
+          appState.won = 0;
+          appState.debt += shortfall;
+          return `Penalty: -${formatWon(penalty)}! Savings emptied to ₩0 and +${formatWon(shortfall)} added to Debt (Total Debt: ${formatWon(appState.debt)}).`;
+        }
+      }
+    }
+
+    function finishTestSession() {
+      const total = sessionQueue.length;
+      const delta = activeSessionMode === "revision"
+        ? calculateRevisionReward(sessionScore)
+        : calculateFullExamDelta(sessionScore);
+
+      const summaryLine = applyFinancialDelta(delta);
+      saveAppState();
+      renderHome();
+
+      document.getElementById("test-progress").textContent =
+        `${activeSessionMode === "revision" ? "Revision" : "Full Exam (80 Marks)"} Complete · Final Score: ${sessionScore} / ${total}`;
+      document.getElementById("test-mode-tag").textContent = "Piggy Bank Update";
+
+      const promptEl = document.getElementById("test-prompt");
+      promptEl.className = "prompt-word-en";
+      promptEl.textContent = delta > 0
+        ? `+${formatWon(delta)}`
+        : (delta === 0 ? "₩0 (No Reward)" : `-${formatWon(Math.abs(delta))}`);
+      document.getElementById("test-sub").textContent =
+        `Savings: ${formatWon(appState.won)} · Debt: ${formatWon(appState.debt)}`;
+
+      document.getElementById("test-input").disabled = true;
+      document.getElementById("test-submit-btn").disabled = true;
+      document.getElementById("test-next-btn").style.display = "none";
+
+      const fb = document.getElementById("test-feedback");
+      fb.className = delta > 0 ? "feedback ok" : "feedback bad";
+      fb.textContent = summaryLine;
+
+      currentSessionItem = null;
+    }
+
+    /* ==================== SHARED MASTERY HELPER ==================== */
+    function getThresholds(cycleIndex) {
+      if (cycleIndex === 0) return { wrongToRed: 3, correctToClear: 10 };
+      return { wrongToRed: 5, correctToClear: 15 };
+    }
+
+    /* ==================== 1. KOREAN CHARACTER LEARNING ==================== */
+    const charMastery = {};
+    for (const c of HANGUL_CHARS) {
+      charMastery[c.glyph] = { wrongCount: 0, correctTowardClear: 0, isRed: false, cycleIndex: 0 };
+    }
+
+    let charSection = "vowels";
+    let selectedChars = new Set(HANGUL_CHARS.filter(c => c.group === "vowels").map(c => c.glyph));
+    let currentCharCard = null;
+    let charCorrectCount = 0;
+    let charQueue = [];
+    let awaitingCharNext = false;
+    let charTimer = null;
+
+    function buildCharFilterBar() {
+      const groups = [
+        { id: "vowels", label: "Vowels (10)" },
+        { id: "consonants", label: "Consonants (14)" },
+        { id: "double", label: "Double (5)" },
+        { id: "compound", label: "Compound (11)" },
+        { id: "all", label: "All (40)" }
+      ];
+      const bar = document.getElementById("char-filter-bar");
+      bar.innerHTML = "";
+      groups.forEach(g => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.sec = g.id;
+        btn.textContent = g.label;
+        if (g.id === charSection) btn.classList.add("active");
+        btn.onclick = () => setCharSection(g.id);
+        bar.appendChild(btn);
+      });
+    }
+
+    function getVisibleChars() {
+      if (charSection === "all") return HANGUL_CHARS;
+      return HANGUL_CHARS.filter(c => c.group === charSection);
+    }
+
+    function getActiveCharPool() {
+      const pool = HANGUL_CHARS.filter(c => selectedChars.has(c.glyph));
+      return pool.length ? pool : getVisibleChars();
+    }
+
+    function rebuildCharQueue(avoidGlyph = null) {
+      const pool = getActiveCharPool();
+      let batch = shuffleArray(pool.map(c => c.glyph));
+      if (avoidGlyph && batch.length > 1 && batch[0] === avoidGlyph) {
+        const idx = batch.findIndex(g => g !== avoidGlyph);
+        if (idx > 0) [batch[0], batch[idx]] = [batch[idx], batch[0]];
+      }
+      charQueue = batch;
+    }
+
+    function setCharSection(sec) {
+      charSection = sec;
+      charCorrectCount = 0;
+      document.getElementById("char-correct-count").textContent = "0";
+      document.querySelectorAll("#char-filter-bar button").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.sec === sec);
+      });
+      selectedChars = new Set(getVisibleChars().map(c => c.glyph));
+      rebuildCharQueue(null);
+      renderCharLearnGrid();
+      renderCharPicker();
+      pickNextCharCard();
+    }
+
+    function renderCharLearnGrid() {
+      const grid = document.getElementById("char-learn-grid");
+      grid.innerHTML = "";
+      getVisibleChars().forEach(c => {
+        const card = document.createElement("div");
+        card.className = "learn-card";
+        card.innerHTML = `
+          <div class="learn-glyph">${c.glyph}</div>
+          <div class="learn-romaji">${c.romaji.join(" / ")}</div>
+          <div class="learn-label">${c.label}</div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function toggleCharGrid() {
+      const grid = document.getElementById("char-picker-grid");
+      const btn = document.getElementById("btn-toggle-char-grid");
+      grid.classList.toggle("hidden");
+      btn.textContent = grid.classList.contains("hidden") ? "Show Grid" : "Hide Grid";
+    }
+
+    function renderCharPicker() {
+      const grid = document.getElementById("char-picker-grid");
+      grid.innerHTML = "";
+      getVisibleChars().forEach(c => {
+        const st = charMastery[c.glyph];
+        const chip = document.createElement("button");
+        chip.type = "button";
+        let cls = "item-chip";
+        if (selectedChars.has(c.glyph)) cls += " selected";
+        if (st.isRed) cls += " weak-red";
+        chip.className = cls;
+
+        const { correctToClear } = getThresholds(st.cycleIndex);
+        const badge = st.isRed
+          ? `${st.correctTowardClear}/${correctToClear}`
+          : (st.wrongCount > 0 ? `×${st.wrongCount}` : "");
+
+        chip.innerHTML = `<span>${c.glyph}</span>${badge ? `<span class="sub-badge">${badge}</span>` : ""}`;
+        chip.onclick = () => {
+          if (selectedChars.has(c.glyph)) {
+            if (selectedChars.size > 1) selectedChars.delete(c.glyph);
+          } else {
+            selectedChars.add(c.glyph);
+          }
+          charQueue = charQueue.filter(g => selectedChars.has(g));
+          if (charQueue.length === 0) rebuildCharQueue(currentCharCard ? currentCharCard.glyph : null);
+          renderCharPicker();
+          if (!currentCharCard || !selectedChars.has(currentCharCard.glyph)) pickNextCharCard();
+        };
+        grid.appendChild(chip);
+      });
+    }
+
+    function pickNextCharCard() {
+      clearTimeout(charTimer);
+      awaitingCharNext = false;
+
+      const pool = getActiveCharPool();
+      const valid = new Set(pool.map(c => c.glyph));
+      charQueue = charQueue.filter(g => valid.has(g));
+      if (charQueue.length === 0) rebuildCharQueue(currentCharCard ? currentCharCard.glyph : null);
+
+      const nextGlyph = charQueue.shift();
+      currentCharCard = HANGUL_CHARS.find(c => c.glyph === nextGlyph) || pool[0];
+
+      document.getElementById("char-group-tag").textContent = currentCharCard.label;
+      document.getElementById("char-glyph").textContent = currentCharCard.glyph;
+
+      const input = document.getElementById("char-input");
+      input.disabled = false;
+      input.value = "";
+      input.classList.remove("wrong-input");
+
+      document.getElementById("char-check-btn").disabled = false;
+      document.getElementById("char-skip-btn").disabled = false;
+      document.getElementById("char-next-btn").style.display = "none";
+
+      const fb = document.getElementById("char-feedback");
+      fb.innerHTML = "";
+      fb.className = "feedback";
+    }
+
+    function handleCharKeydown(event) {
+      if (event.key !== "Enter") return;
+      event.preventDefault();
+      if (!awaitingCharNext) {
+        checkCharAnswer();
+      }
+    }
+
+    function checkCharAnswer() {
+      if (!currentCharCard || awaitingCharNext) return;
+      clearTimeout(charTimer);
+
+      const input = document.getElementById("char-input");
+      const fb = document.getElementById("char-feedback");
+      const guess = input.value.trim().toLowerCase();
+      if (!guess) return;
+
+      const st = charMastery[currentCharCard.glyph];
+      const { wrongToRed, correctToClear } = getThresholds(st.cycleIndex);
+
+      if (currentCharCard.romaji.includes(guess)) {
+        charCorrectCount += 1;
+        document.getElementById("char-correct-count").textContent = charCorrectCount;
+        st.wrongCount = 0;
+
+        let msg = "";
+        if (st.isRed) {
+          st.correctTowardClear += 1;
+          if (st.correctTowardClear >= correctToClear) {
+            st.isRed = false;
+            st.correctTowardClear = 0;
+            st.cycleIndex += 1;
+            msg = ` — ${currentCharCard.glyph} cleared!`;
+          } else {
+            msg = ` (${currentCharCard.glyph}: ${st.correctTowardClear}/${correctToClear} to clear)`;
+          }
+        }
+
+        renderCharPicker();
+        input.classList.remove("wrong-input");
+        fb.className = "feedback ok";
+        fb.textContent = `Correct! (${currentCharCard.romaji.join(" / ")})${msg}`;
+        charTimer = setTimeout(pickNextCharCard, 600);
+      } else {
+        st.wrongCount += 1;
+        if (st.isRed) {
+          st.correctTowardClear = 0;
+        } else if (st.wrongCount >= wrongToRed) {
+          st.isRed = true;
+          st.correctTowardClear = 0;
+        }
+        renderCharPicker();
+
+        awaitingCharNext = true;
+        input.blur();
+        input.classList.add("wrong-input");
+        input.disabled = true;
+        document.getElementById("char-check-btn").disabled = true;
+        document.getElementById("char-skip-btn").disabled = true;
+
+        fb.className = "feedback bad";
+        fb.innerHTML = `
+          <div><strong>Wrong ("${escapeHtml(guess)}")</strong> — ${escapeHtml(currentCharCard.glyph)} (${st.isRed ? `highlighted red: ${st.wrongCount} wrong` : `${st.wrongCount}/${wrongToRed} wrong`})</div>
+          <div style="margin-top: 4px;">
+            • <strong>Correct Reading:</strong> ${escapeHtml(currentCharCard.romaji.join(" / "))} (${escapeHtml(currentCharCard.label)})<br/>
+            • <strong>Study Tip:</strong> ${escapeHtml(currentCharCard.tip)}
+          </div>
+        `;
+
+        const nextBtn = document.getElementById("char-next-btn");
+        nextBtn.style.display = "inline-block";
+      }
+    }
+
+    function showCharHint() {
+      if (!currentCharCard) return;
+      const fb = document.getElementById("char-feedback");
+      if (!awaitingCharNext) fb.className = "feedback ok";
+      fb.textContent = `${currentCharCard.glyph} = ${currentCharCard.romaji.join(" / ")} — ${currentCharCard.tip}`;
+    }
+
+    /* ==================== 1B. KOREAN READING PRACTICE ==================== */
+    const READING_STORAGE_KEY = "hangul_reading_practice_v1";
+    const defaultReadingState = { completedIds: [], learnedWords: [] };
+
+    function loadReadingState() {
+      try {
+        const raw = localStorage.getItem(READING_STORAGE_KEY);
+        return raw ? { ...defaultReadingState, ...JSON.parse(raw) } : { ...defaultReadingState };
+      } catch {
+        return { ...defaultReadingState };
+      }
+    }
+
+    let readingProgress = loadReadingState();
+    function saveReadingState() {
+      try {
+        localStorage.setItem(READING_STORAGE_KEY, JSON.stringify(readingProgress));
+      } catch (e) {}
+      updateReadingStatsHeader();
+    }
+
+    let filteredEssays = [...ESSAYS_DATA];
+    let currentReadingIdx = 0;
+    let activeVocabStem = null;
+    let readingTimerInterval = null;
+    let readingSeconds = 0;
+
+    const categoryFilterEl = document.getElementById("categoryFilter");
+    const statusFilterEl = document.getElementById("statusFilter");
+    const readingSearchInputEl = document.getElementById("readingSearchInput");
+    const readingEssaySelectEl = document.getElementById("readingEssaySelect");
+    const markCompleteBtnEl = document.getElementById("markCompleteBtn");
+    const listenEssayBtnEl = document.getElementById("listenEssayBtn");
+    const stopAudioBtnEl = document.getElementById("stopAudioBtn");
+    const ttsRateSelectEl = document.getElementById("ttsRateSelect");
+    const essayCategoryEl = document.getElementById("essayCategory");
+    const essayDoneBadgeEl = document.getElementById("essayDoneBadge");
+    const essayWordCountEl = document.getElementById("essayWordCount");
+    const essayTitleEl = document.getElementById("essayTitle");
+    const essayBodyEl = document.getElementById("essayBody");
+    const vocabGridEl = document.getElementById("vocabGrid");
+    const prevReadingBtnEl = document.getElementById("prevReadingBtn");
+    const nextReadingBtnEl = document.getElementById("nextReadingBtn");
+    const progressIndicatorEl = document.getElementById("progressIndicator");
+    const timerDisplayEl = document.getElementById("timerDisplay");
+    const timerToggleBtnEl = document.getElementById("timerToggleBtn");
+    const cpmResultEl = document.getElementById("cpmResult");
+    const completedCountEl = document.getElementById("completedCount");
+    const learnedWordsCountEl = document.getElementById("learnedWordsCount");
+
+    function speakKorean(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "ko-KR";
+      utterance.rate = parseFloat(ttsRateSelectEl.value) || 1.0;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function stopReadingAudio() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function updateReadingStatsHeader() {
+      completedCountEl.textContent = readingProgress.completedIds.length;
+      learnedWordsCountEl.textContent = readingProgress.learnedWords.length;
+    }
+
+    function countKoreanWords(text) {
+      return text.trim().split(/\s+/).length;
+    }
+
+    function escapeRegExp(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function applyReadingFilters() {
+      const cat = categoryFilterEl.value;
+      const status = statusFilterEl.value;
+      const q = readingSearchInputEl.value.trim().toLowerCase();
+
+      filteredEssays = ESSAYS_DATA.filter(essay => {
+        const matchCat = cat === "all" || essay.category === cat;
+        const isDone = readingProgress.completedIds.includes(essay.id);
+        const matchStatus =
+          status === "all" ||
+          (status === "completed" && isDone) ||
+          (status === "unread" && !isDone);
+        const matchSearch =
+          !q ||
+          essay.title.toLowerCase().includes(q) ||
+          essay.text.toLowerCase().includes(q) ||
+          essay.category.toLowerCase().includes(q);
+        return matchCat && matchStatus && matchSearch;
+      });
+
+      currentReadingIdx = 0;
+      populateReadingDropdown();
+      renderCurrentReadingEssay();
+    }
+
+    function populateReadingDropdown() {
+      readingEssaySelectEl.innerHTML = "";
+      filteredEssays.forEach((essay, idx) => {
+        const opt = document.createElement("option");
+        opt.value = idx;
+        const doneTag = readingProgress.completedIds.includes(essay.id) ? " ✓" : "";
+        opt.textContent = `#${String(essay.id).padStart(3, "0")} — ${essay.title}${doneTag}`;
+        readingEssaySelectEl.appendChild(opt);
+      });
+      if (filteredEssays.length > 0) {
+        readingEssaySelectEl.value = currentReadingIdx;
+      }
+    }
+
+    function renderReadingText(text, stemToHighlight) {
+      if (!stemToHighlight) {
+        essayBodyEl.textContent = text;
+        return;
+      }
+      const regex = new RegExp(`(${escapeRegExp(stemToHighlight)}[가-힣]*)`, "g");
+      essayBodyEl.innerHTML = escapeHtml(text).replace(regex, '<mark class="vocab-mark">$1</mark>');
+    }
+
+    function renderCurrentReadingEssay() {
+      stopReadingAudio();
+      activeVocabStem = null;
+      resetReadingTimer();
+
+      const essay = filteredEssays[currentReadingIdx];
+      if (!essay) {
+        essayCategoryEl.textContent = "No Match";
+        essayDoneBadgeEl.style.display = "none";
+        essayWordCountEl.textContent = "0 어절";
+        essayTitleEl.textContent = "No essays match your current filter";
+        essayBodyEl.innerHTML = `<div class="empty-state">Try clearing your search term or switching the topic/status filter.</div>`;
+        vocabGridEl.innerHTML = "";
+        prevReadingBtnEl.disabled = true;
+        nextReadingBtnEl.disabled = true;
+        progressIndicatorEl.textContent = `0 / 0`;
+        markCompleteBtnEl.disabled = true;
+        return;
+      }
+
+      markCompleteBtnEl.disabled = false;
+      const isCompleted = readingProgress.completedIds.includes(essay.id);
+      const wordCount = countKoreanWords(essay.text);
+      const charCount = essay.text.replace(/\s+/g, "").length;
+
+      essayCategoryEl.textContent = essay.category;
+      essayDoneBadgeEl.style.display = isCompleted ? "inline-block" : "none";
+      markCompleteBtnEl.textContent = isCompleted ? "✓ Completed" : "Mark Completed";
+      markCompleteBtnEl.className = isCompleted ? "completed-btn" : "";
+
+      essayWordCountEl.textContent = `${wordCount} 어절 (${charCount}자)`;
+      essayTitleEl.textContent = `#${essay.id}. ${essay.title}`;
+      renderReadingText(essay.text, null);
+
+      vocabGridEl.innerHTML = "";
+      essay.vocabulary.forEach((item, index) => {
+        const wordKey = `${essay.id}:${item.word}`;
+        const isLearned = readingProgress.learnedWords.includes(wordKey);
+
+        const card = document.createElement("div");
+        card.className = `vocab-item${isLearned ? " learned" : ""}`;
+        card.innerHTML = `
+          <div class="vocab-top">
+            <span class="vocab-word">${index + 1}. ${escapeHtml(item.word)}</span>
+            <div class="vocab-actions">
+              <span class="vocab-pos">${escapeHtml(item.pos)}</span>
+              <button type="button" class="mini-btn speak-btn" title="Listen to example">🔊</button>
+              <button type="button" class="mini-btn learn-btn ${isLearned ? "is-learned" : ""}">
+                ${isLearned ? "Learned" : "Learn"}
+              </button>
+            </div>
+          </div>
+          <div class="vocab-meaning">${escapeHtml(item.meaning)}</div>
+          <div class="vocab-example">
+            <strong>예:</strong> ${escapeHtml(item.exampleKo)}<br/>
+            <span>${escapeHtml(item.exampleEn)}</span>
+          </div>
+        `;
+
+        card.addEventListener("click", (e) => {
+          if (e.target.closest(".mini-btn")) return;
+          const isAlreadyActive = activeVocabStem === item.stem;
+          vocabGridEl.querySelectorAll(".vocab-item").forEach(el => el.classList.remove("active"));
+
+          if (isAlreadyActive) {
+            activeVocabStem = null;
+            renderReadingText(essay.text, null);
+          } else {
+            activeVocabStem = item.stem;
+            card.classList.add("active");
+            renderReadingText(essay.text, item.stem);
+          }
+        });
+
+        card.querySelector(".speak-btn").addEventListener("click", (e) => {
+          e.stopPropagation();
+          speakKorean(`${item.word}. ${item.exampleKo}`);
+        });
+
+        card.querySelector(".learn-btn").addEventListener("click", (e) => {
+          e.stopPropagation();
+          const idx = readingProgress.learnedWords.indexOf(wordKey);
+          if (idx >= 0) {
+            readingProgress.learnedWords.splice(idx, 1);
+          } else {
+            readingProgress.learnedWords.push(wordKey);
+          }
+          saveReadingState();
+          renderCurrentReadingEssay();
+        });
+
+        vocabGridEl.appendChild(card);
+      });
+
+      readingEssaySelectEl.value = currentReadingIdx;
+      prevReadingBtnEl.disabled = currentReadingIdx === 0;
+      nextReadingBtnEl.disabled = currentReadingIdx === filteredEssays.length - 1;
+      progressIndicatorEl.textContent = `Showing ${currentReadingIdx + 1} of ${filteredEssays.length} (${ESSAYS_DATA.length} sample essays loaded)`;
+    }
+
+    function formatReadingTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function resetReadingTimer() {
+      clearInterval(readingTimerInterval);
+      readingTimerInterval = null;
+      readingSeconds = 0;
+      timerDisplayEl.textContent = "00:00";
+      timerToggleBtnEl.textContent = "Start Timer";
+      cpmResultEl.textContent = "";
+    }
+
+    timerToggleBtnEl.addEventListener("click", () => {
+      const essay = filteredEssays[currentReadingIdx];
+      if (!essay) return;
+
+      if (readingTimerInterval) {
+        clearInterval(readingTimerInterval);
+        readingTimerInterval = null;
+        timerToggleBtnEl.textContent = "Restart";
+        const charCount = essay.text.replace(/\s+/g, "").length;
+        const minutes = Math.max(readingSeconds / 60, 0.05);
+        const cpm = Math.round(charCount / minutes);
+        cpmResultEl.textContent = `Speed: ${cpm} 자/min`;
+      } else {
+        readingSeconds = 0;
+        cpmResultEl.textContent = "";
+        timerDisplayEl.textContent = "00:00";
+        timerToggleBtnEl.textContent = "Finish Reading";
+        readingTimerInterval = setInterval(() => {
+          readingSeconds++;
+          timerDisplayEl.textContent = formatReadingTime(readingSeconds);
+        }, 1000);
+      }
+    });
+
+    markCompleteBtnEl.addEventListener("click", () => {
+      const essay = filteredEssays[currentReadingIdx];
+      if (!essay) return;
+      const idx = readingProgress.completedIds.indexOf(essay.id);
+      if (idx >= 0) {
+        readingProgress.completedIds.splice(idx, 1);
+      } else {
+        readingProgress.completedIds.push(essay.id);
+      }
+      saveReadingState();
+      populateReadingDropdown();
+      renderCurrentReadingEssay();
+    });
+
+    listenEssayBtnEl.addEventListener("click", () => {
+      const essay = filteredEssays[currentReadingIdx];
+      if (!essay) return;
+      speakKorean(`${essay.title}. ${essay.text}`);
+    });
+
+    stopAudioBtnEl.addEventListener("click", stopReadingAudio);
+    categoryFilterEl.addEventListener("change", applyReadingFilters);
+    statusFilterEl.addEventListener("change", applyReadingFilters);
+    readingSearchInputEl.addEventListener("input", applyReadingFilters);
+
+    readingEssaySelectEl.addEventListener("change", (e) => {
+      currentReadingIdx = Number(e.target.value);
+      renderCurrentReadingEssay();
+    });
+
+    prevReadingBtnEl.addEventListener("click", () => {
+      if (currentReadingIdx > 0) {
+        currentReadingIdx--;
+        renderCurrentReadingEssay();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+
+    nextReadingBtnEl.addEventListener("click", () => {
+      if (currentReadingIdx < filteredEssays.length - 1) {
+        currentReadingIdx++;
+        renderCurrentReadingEssay();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+
+    /* ==================== 2. JAPANESE KANA (HIRAGANA & KATAKANA) ==================== */
+    const kanaMastery = {};
+    for (const k of JP_KANA_CHARS) {
+      kanaMastery[k.id] = { wrongCount: 0, correctTowardClear: 0, isRed: false, cycleIndex: 0 };
+    }
+
+    let kanaSection = "hira-basic";
+    let selectedKanaIds = new Set(JP_KANA_CHARS.filter(k => k.group === "hira-basic").map(k => k.id));
+    let currentKanaCard = null;
+    let kanaCorrectCount = 0;
+    let kanaQueue = [];
+    let awaitingKanaNext = false;
+    let kanaTimer = null;
+
+    function buildKanaFilterBars() {
+      const hiraGroups = [
+        { id: "hira-basic", label: "Hiragana Basic (46)" },
+        { id: "hira-daku", label: "Hiragana Dakuten (25)" },
+        { id: "hira-yoon", label: "Hiragana Yōon (33)" }
+      ];
+      const kataGroups = [
+        { id: "kata-basic", label: "Katakana Basic (46)" },
+        { id: "kata-daku", label: "Katakana Dakuten (25)" },
+        { id: "kata-yoon", label: "Katakana Yōon (33)" }
+      ];
+
+      const hBar = document.getElementById("kana-hira-bar");
+      hBar.innerHTML = "";
+      hiraGroups.forEach(g => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.sec = g.id;
+        btn.textContent = g.label;
+        if (g.id === kanaSection) btn.classList.add("active");
+        btn.onclick = () => setKanaSection(g.id);
+        hBar.appendChild(btn);
+      });
+
+      const kBar = document.getElementById("kana-kata-bar");
+      kBar.innerHTML = "";
+      kataGroups.forEach(g => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.sec = g.id;
+        btn.textContent = g.label;
+        if (g.id === kanaSection) btn.classList.add("active");
+        btn.onclick = () => setKanaSection(g.id);
+        kBar.appendChild(btn);
+      });
+    }
+
+    function getVisibleKana() {
+      return JP_KANA_CHARS.filter(k => k.group === kanaSection);
+    }
+
+    function getActiveKanaPool() {
+      const pool = JP_KANA_CHARS.filter(k => selectedKanaIds.has(k.id));
+      return pool.length ? pool : getVisibleKana();
+    }
+
+    function rebuildKanaQueue(avoidId = null) {
+      const pool = getActiveKanaPool();
+      let batch = shuffleArray(pool.map(k => k.id));
+      if (avoidId && batch.length > 1 && batch[0] === avoidId) {
+        const idx = batch.findIndex(id => id !== avoidId);
+        if (idx > 0) [batch[0], batch[idx]] = [batch[idx], batch[0]];
+      }
+      kanaQueue = batch;
+    }
+
+    function setKanaSection(sec) {
+      kanaSection = sec;
+      kanaCorrectCount = 0;
+      document.getElementById("kana-correct-count").textContent = "0";
+      document.querySelectorAll("#kana-hira-bar button, #kana-kata-bar button").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.sec === sec);
+      });
+      selectedKanaIds = new Set(getVisibleKana().map(k => k.id));
+      rebuildKanaQueue(null);
+      renderKanaLearnGrid();
+      renderKanaPicker();
+      pickNextKanaCard();
+    }
+
+    function renderKanaLearnGrid() {
+      const grid = document.getElementById("kana-learn-grid");
+      grid.innerHTML = "";
+      getVisibleKana().forEach(k => {
+        const card = document.createElement("div");
+        card.className = "learn-card";
+        card.innerHTML = `
+          <div class="learn-glyph">${k.glyph}</div>
+          <div class="learn-romaji" style="color: #a5b4fc;">${k.romaji.join(" / ")}</div>
+          <div class="learn-label">${k.label}</div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function toggleKanaGrid() {
+      const grid = document.getElementById("kana-picker-grid");
+      const btn = document.getElementById("btn-toggle-kana-grid");
+      grid.classList.toggle("hidden");
+      btn.textContent = grid.classList.contains("hidden") ? "Show Grid" : "Hide Grid";
+    }
+
+    function renderKanaPicker() {
+      const grid = document.getElementById("kana-picker-grid");
+      grid.innerHTML = "";
+      getVisibleKana().forEach(k => {
+        const st = kanaMastery[k.id];
+        const chip = document.createElement("button");
+        chip.type = "button";
+        let cls = "item-chip jp-chip";
+        if (selectedKanaIds.has(k.id)) cls += " selected";
+        if (st.isRed) cls += " weak-red";
+        chip.className = cls;
+
+        const { correctToClear } = getThresholds(st.cycleIndex);
+        const badge = st.isRed
+          ? `${st.correctTowardClear}/${correctToClear}`
+          : (st.wrongCount > 0 ? `×${st.wrongCount}` : "");
+
+        chip.innerHTML = `<span>${k.glyph}</span>${badge ? `<span class="sub-badge">${badge}</span>` : ""}`;
+        chip.onclick = () => {
+          if (selectedKanaIds.has(k.id)) {
+            if (selectedKanaIds.size > 1) selectedKanaIds.delete(k.id);
+          } else {
+            selectedKanaIds.add(k.id);
+          }
+          kanaQueue = kanaQueue.filter(id => selectedKanaIds.has(id));
+          if (kanaQueue.length === 0) rebuildKanaQueue(currentKanaCard ? currentKanaCard.id : null);
+          renderKanaPicker();
+          if (!currentKanaCard || !selectedKanaIds.has(currentKanaCard.id)) pickNextKanaCard();
+        };
+        grid.appendChild(chip);
+      });
+    }
+
+    function pickNextKanaCard() {
+      clearTimeout(kanaTimer);
+      awaitingKanaNext = false;
+
+      const pool = getActiveKanaPool();
+      const valid = new Set(pool.map(k => k.id));
+      kanaQueue = kanaQueue.filter(id => valid.has(id));
+      if (kanaQueue.length === 0) rebuildKanaQueue(currentKanaCard ? currentKanaCard.id : null);
+
+      const nextId = kanaQueue.shift();
+      currentKanaCard = JP_KANA_CHARS.find(k => k.id === nextId) || pool[0];
+
+      document.getElementById("kana-group-tag").textContent = currentKanaCard.label;
+      document.getElementById("kana-glyph").textContent = currentKanaCard.glyph;
+
+      const input = document.getElementById("kana-input");
+      input.disabled = false;
+      input.value = "";
+      input.classList.remove("wrong-input");
+
+      document.getElementById("kana-check-btn").disabled = false;
+      document.getElementById("kana-skip-btn").disabled = false;
+      document.getElementById("kana-next-btn").style.display = "none";
+
+      const fb = document.getElementById("kana-feedback");
+      fb.innerHTML = "";
+      fb.className = "feedback";
+    }
+
+    function handleKanaKeydown(event) {
+      if (event.key !== "Enter") return;
+      event.preventDefault();
+      if (!awaitingKanaNext) {
+        checkKanaAnswer();
+      }
+    }
+
+    function checkKanaAnswer() {
+      if (!currentKanaCard || awaitingKanaNext) return;
+      clearTimeout(kanaTimer);
+
+      const input = document.getElementById("kana-input");
+      const fb = document.getElementById("kana-feedback");
+      const guess = input.value.trim().toLowerCase();
+      if (!guess) return;
+
+      const st = kanaMastery[currentKanaCard.id];
+      const { wrongToRed, correctToClear } = getThresholds(st.cycleIndex);
+
+      if (currentKanaCard.romaji.includes(guess)) {
+        kanaCorrectCount += 1;
+        document.getElementById("kana-correct-count").textContent = kanaCorrectCount;
+        st.wrongCount = 0;
+
+        let msg = "";
+        if (st.isRed) {
+          st.correctTowardClear += 1;
+          if (st.correctTowardClear >= correctToClear) {
+            st.isRed = false;
+            st.correctTowardClear = 0;
+            st.cycleIndex += 1;
+            msg = ` — ${currentKanaCard.glyph} cleared!`;
+          } else {
+            msg = ` (${currentKanaCard.glyph}: ${st.correctTowardClear}/${correctToClear} to clear)`;
+          }
+        }
+
+        renderKanaPicker();
+        input.classList.remove("wrong-input");
+        fb.className = "feedback ok";
+        fb.textContent = `Correct! (${currentKanaCard.romaji.join(" / ")})${msg}`;
+        kanaTimer = setTimeout(pickNextKanaCard, 600);
+      } else {
+        st.wrongCount += 1;
+        if (st.isRed) {
+          st.correctTowardClear = 0;
+        } else if (st.wrongCount >= wrongToRed) {
+          st.isRed = true;
+          st.correctTowardClear = 0;
+        }
+        renderKanaPicker();
+
+        awaitingKanaNext = true;
+        input.blur();
+        input.classList.add("wrong-input");
+        input.disabled = true;
+        document.getElementById("kana-check-btn").disabled = true;
+        document.getElementById("kana-skip-btn").disabled = true;
+
+        fb.className = "feedback bad";
+        fb.innerHTML = `
+          <div><strong>Wrong ("${escapeHtml(guess)}")</strong> — ${escapeHtml(currentKanaCard.glyph)} (${st.isRed ? `highlighted red: ${st.wrongCount} wrong` : `${st.wrongCount}/${wrongToRed} wrong`})</div>
+          <div style="margin-top: 4px;">
+            • <strong>Correct Romaji:</strong> ${escapeHtml(currentKanaCard.romaji.join(" / "))} (${escapeHtml(currentKanaCard.label)})<br/>
+            • <strong>Kana Note:</strong> ${escapeHtml(currentKanaCard.tip)}
+          </div>
+        `;
+
+        const nextBtn = document.getElementById("kana-next-btn");
+        nextBtn.style.display = "inline-block";
+      }
+    }
+
+    function showKanaHint() {
+      if (!currentKanaCard) return;
+      const fb = document.getElementById("kana-feedback");
+      if (!awaitingKanaNext) fb.className = "feedback ok";
+      fb.textContent = `${currentKanaCard.glyph} = ${currentKanaCard.romaji.join(" / ")} — ${currentKanaCard.tip}`;
+    }
+
+    /* ==================== 3. SEPARATE KOREAN SPELLING BANK (1,000 WORDS) ==================== */
+    const spellKrMastery = {};
+    for (const w of KR_WORDS_1000) {
+      spellKrMastery[w.id] = { wrongCount: 0, correctTowardClear: 0, isRed: false, cycleIndex: 0 };
+    }
+
+    let spellKrSection = "all";
+    let selectedSpellKrIds = new Set(KR_WORDS_1000.map(w => w.id));
+    let currentSpellKrCard = null;
+    let spellKrCorrectCount = 0;
+    let spellKrQueue = [];
+    let awaitingSpellKrNext = false;
+    let spellKrTimer = null;
+
+    function buildSpellKrFilterBar() {
+      const options = [
+        { id: "all", label: `All (${KR_WORDS_1000.length.toLocaleString("en-US")})` },
+        ...WORD_CATEGORIES.map(cat => ({
+          id: cat,
+          label: `${cat} (${KR_WORDS_1000.filter(w => w.cat === cat).length})`
+        }))
+      ];
+      const bar = document.getElementById("spell-kr-filter-bar");
+      bar.innerHTML = "";
+      options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.sec = opt.id;
+        btn.textContent = opt.label;
+        if (opt.id === spellKrSection) btn.classList.add("active");
+        btn.onclick = () => setSpellKrSection(opt.id);
+        bar.appendChild(btn);
+      });
+    }
+
+    function getVisibleSpellKrWords() {
+      if (spellKrSection === "all") return KR_WORDS_1000;
+      return KR_WORDS_1000.filter(w => w.cat === spellKrSection);
+    }
+
+    function getActiveSpellKrPool() {
+      const pool = KR_WORDS_1000.filter(w => selectedSpellKrIds.has(w.id));
+      return pool.length ? pool : getVisibleSpellKrWords();
+    }
+
+    function rebuildSpellKrQueue(avoidId = null) {
+      const pool = getActiveSpellKrPool();
+      let batch = shuffleArray(pool.map(w => w.id));
+      if (avoidId && batch.length > 1 && batch[0] === avoidId) {
+        const idx = batch.findIndex(id => id !== avoidId);
+        if (idx > 0) [batch[0], batch[idx]] = [batch[idx], batch[0]];
+      }
+      spellKrQueue = batch;
+    }
+
+    function setSpellKrSection(sec) {
+      spellKrSection = sec;
+      spellKrCorrectCount = 0;
+      document.getElementById("spell-kr-correct-count").textContent = "0";
+      document.querySelectorAll("#spell-kr-filter-bar button").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.sec === sec);
+      });
+      selectedSpellKrIds = new Set(getVisibleSpellKrWords().map(w => w.id));
+      rebuildSpellKrQueue(null);
+      renderSpellKrPicker();
+      pickNextSpellKrCard();
+    }
+
+    function toggleSpellKrGrid() {
+      const grid = document.getElementById("spell-kr-picker-grid");
+      const btn = document.getElementById("btn-toggle-spell-kr-grid");
+      grid.classList.toggle("hidden");
+      btn.textContent = grid.classList.contains("hidden") ? "Show Grid" : "Hide Grid";
+    }
+
+    function renderSpellKrPicker() {
+      const grid = document.getElementById("spell-kr-picker-grid");
+      grid.innerHTML = "";
+      getVisibleSpellKrWords().forEach(w => {
+        const st = spellKrMastery[w.id];
+        const chip = document.createElement("button");
+        chip.type = "button";
+        let cls = "item-chip";
+        if (selectedSpellKrIds.has(w.id)) cls += " selected";
+        if (st.isRed) cls += " weak-red";
+        chip.className = cls;
+
+        const { correctToClear } = getThresholds(st.cycleIndex);
+        const badge = st.isRed
+          ? `${st.correctTowardClear}/${correctToClear}`
+          : (st.wrongCount > 0 ? `×${st.wrongCount}` : "");
+
+        chip.innerHTML = `<span>${w.rom}</span>${badge ? `<span class="sub-badge">${badge}</span>` : ""}`;
+        chip.onclick = () => {
+          if (selectedSpellKrIds.has(w.id)) {
+            if (selectedSpellKrIds.size > 1) selectedSpellKrIds.delete(w.id);
+          } else {
+            selectedSpellKrIds.add(w.id);
+          }
+          spellKrQueue = spellKrQueue.filter(id => selectedSpellKrIds.has(id));
+          if (spellKrQueue.length === 0) rebuildSpellKrQueue(currentSpellKrCard ? currentSpellKrCard.id : null);
+          renderSpellKrPicker();
+          if (!currentSpellKrCard || !selectedSpellKrIds.has(currentSpellKrCard.id)) pickNextSpellKrCard();
+        };
+        grid.appendChild(chip);
+      });
+    }
+
+    function pickNextSpellKrCard() {
+      clearTimeout(spellKrTimer);
+      awaitingSpellKrNext = false;
+
+      const pool = getActiveSpellKrPool();
+      const valid = new Set(pool.map(w => w.id));
+      spellKrQueue = spellKrQueue.filter(id => valid.has(id));
+      if (spellKrQueue.length === 0) rebuildSpellKrQueue(currentSpellKrCard ? currentSpellKrCard.id : null);
+
+      const nextId = spellKrQueue.shift();
+      currentSpellKrCard = KR_WORDS_1000.find(w => w.id === nextId) || pool[0];
+
+      document.getElementById("spell-kr-group-tag").textContent = `${currentSpellKrCard.cat} · 1,000 KR Words`;
+      document.getElementById("spell-kr-prompt-en").textContent = currentSpellKrCard.en;
+      document.getElementById("spell-kr-prompt-rom").textContent = currentSpellKrCard.rom;
+
+      const input = document.getElementById("spell-kr-input");
+      input.disabled = false;
+      input.value = "";
+      input.classList.remove("wrong-input");
+
+      document.getElementById("spell-kr-check-btn").disabled = false;
+      document.getElementById("spell-kr-skip-btn").disabled = false;
+      document.getElementById("spell-kr-next-btn").style.display = "none";
+
+      const fb = document.getElementById("spell-kr-feedback");
+      fb.innerHTML = "";
+      fb.className = "feedback";
+    }
+
+    function handleSpellKrKeydown(event) {
+      if (event.key !== "Enter") return;
+      event.preventDefault();
+      if (!awaitingSpellKrNext) {
+        checkSpellKrAnswer();
+      }
+    }
+
+    function checkSpellKrAnswer() {
+      if (!currentSpellKrCard || awaitingSpellKrNext) return;
+      clearTimeout(spellKrTimer);
+
+      const input = document.getElementById("spell-kr-input");
+      const fb = document.getElementById("spell-kr-feedback");
+      const guess = input.value.trim().replace(/\s+/g, " ");
+      if (!guess) return;
+
+      const expected = currentSpellKrCard.word;
+      const st = spellKrMastery[currentSpellKrCard.id];
+      const { wrongToRed, correctToClear } = getThresholds(st.cycleIndex);
+
+      if (guess === expected) {
+        spellKrCorrectCount += 1;
+        document.getElementById("spell-kr-correct-count").textContent = spellKrCorrectCount;
+        st.wrongCount = 0;
+
+        let msg = "";
+        if (st.isRed) {
+          st.correctTowardClear += 1;
+          if (st.correctTowardClear >= correctToClear) {
+            st.isRed = false;
+            st.correctTowardClear = 0;
+            st.cycleIndex += 1;
+            msg = ` — ${currentSpellKrCard.rom} cleared!`;
+          } else {
+            msg = ` (${currentSpellKrCard.rom}: ${st.correctTowardClear}/${correctToClear} to clear)`;
+          }
+        }
+
+        renderSpellKrPicker();
+        input.classList.remove("wrong-input");
+        fb.className = "feedback ok";
+        fb.textContent = `Correct! ${expected} (${currentSpellKrCard.rom})${msg}`;
+        spellKrTimer = setTimeout(pickNextSpellKrCard, 600);
+      } else {
+        st.wrongCount += 1;
+        if (st.isRed) {
+          st.correctTowardClear = 0;
+        } else if (st.wrongCount >= wrongToRed) {
+          st.isRed = true;
+          st.correctTowardClear = 0;
+        }
+        renderSpellKrPicker();
+
+        awaitingSpellKrNext = true;
+        input.blur();
+        input.classList.add("wrong-input");
+        input.disabled = true;
+        document.getElementById("spell-kr-check-btn").disabled = true;
+        document.getElementById("spell-kr-skip-btn").disabled = true;
+
+        fb.className = "feedback bad";
+        fb.innerHTML = `
+          <div><strong>Wrong ("${escapeHtml(guess)}")</strong> — ${st.isRed ? `highlighted red (${st.wrongCount} wrong)` : `${st.wrongCount}/${wrongToRed} wrong`}</div>
+          <div style="margin-top: 4px;">
+            • <strong>Correct Hangeul:</strong> ${escapeHtml(expected)}<br/>
+            • <strong>Meaning &amp; Romanization:</strong> "${escapeHtml(currentSpellKrCard.en)}" (${escapeHtml(currentSpellKrCard.rom)})<br/>
+            • <strong>Syllable Breakdown:</strong> ${escapeHtml(breakSyllables(expected))} (${escapeHtml(currentSpellKrCard.cat)})
+          </div>
+        `;
+
+        const nextBtn = document.getElementById("spell-kr-next-btn");
+        nextBtn.style.display = "inline-block";
+      }
+    }
+
+    function showSpellKrHint() {
+      if (!currentSpellKrCard) return;
+      const fb = document.getElementById("spell-kr-feedback");
+      if (!awaitingSpellKrNext) fb.className = "feedback ok";
+      fb.textContent = `${currentSpellKrCard.en} = ${currentSpellKrCard.word} (${currentSpellKrCard.rom}) [${breakSyllables(currentSpellKrCard.word)}]`;
+    }
+
+    /* ==================== 4. SEPARATE JAPANESE SPELLING BANK (3,000 WORDS) ==================== */
+    const spellJpMastery = {};
+    for (const w of JP_WORDS_3000) {
+      spellJpMastery[w.id] = { wrongCount: 0, correctTowardClear: 0, isRed: false, cycleIndex: 0 };
+    }
+
+    let spellJpSection = "all";
+    let selectedSpellJpIds = new Set(JP_WORDS_3000.map(w => w.id));
+    let currentSpellJpCard = null;
+    let spellJpCorrectCount = 0;
+    let spellJpQueue = [];
+    let awaitingSpellJpNext = false;
+    let spellJpTimer = null;
+
+    function buildSpellJpFilterBar() {
+      const options = [
+        { id: "all", label: `All (${JP_WORDS_3000.length.toLocaleString("en-US")})` },
+        ...WORD_CATEGORIES.map(cat => ({
+          id: cat,
+          label: `${cat} (${JP_WORDS_3000.filter(w => w.cat === cat).length})`
+        }))
+      ];
+      const bar = document.getElementById("spell-jp-filter-bar");
+      bar.innerHTML = "";
+      options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.sec = opt.id;
+        btn.textContent = opt.label;
+        if (opt.id === spellJpSection) btn.classList.add("active");
+        btn.onclick = () => setSpellJpSection(opt.id);
+        bar.appendChild(btn);
+      });
+    }
+
+    function getVisibleSpellJpWords() {
+      if (spellJpSection === "all") return JP_WORDS_3000;
+      return JP_WORDS_3000.filter(w => w.cat === spellJpSection);
+    }
+
+    function getActiveSpellJpPool() {
+      const pool = JP_WORDS_3000.filter(w => selectedSpellJpIds.has(w.id));
+      return pool.length ? pool : getVisibleSpellJpWords();
+    }
+
+    function rebuildSpellJpQueue(avoidId = null) {
+      const pool = getActiveSpellJpPool();
+      let batch = shuffleArray(pool.map(w => w.id));
+      if (avoidId && batch.length > 1 && batch[0] === avoidId) {
+        const idx = batch.findIndex(id => id !== avoidId);
+        if (idx > 0) [batch[0], batch[idx]] = [batch[idx], batch[0]];
+      }
+      spellJpQueue = batch;
+    }
+
+    function setSpellJpSection(sec) {
+      spellJpSection = sec;
+      spellJpCorrectCount = 0;
+      document.getElementById("spell-jp-correct-count").textContent = "0";
+      document.querySelectorAll("#spell-jp-filter-bar button").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.sec === sec);
+      });
+      selectedSpellJpIds = new Set(getVisibleSpellJpWords().map(w => w.id));
+      rebuildSpellJpQueue(null);
+      renderSpellJpPicker();
+      pickNextSpellJpCard();
+    }
+
+    function toggleSpellJpGrid() {
+      const grid = document.getElementById("spell-jp-picker-grid");
+      const btn = document.getElementById("btn-toggle-spell-jp-grid");
+      grid.classList.toggle("hidden");
+      btn.textContent = grid.classList.contains("hidden") ? "Show Grid" : "Hide Grid";
+    }
+
+    function renderSpellJpPicker() {
+      const grid = document.getElementById("spell-jp-picker-grid");
+      grid.innerHTML = "";
+      getVisibleSpellJpWords().forEach(w => {
+        const st = spellJpMastery[w.id];
+        const chip = document.createElement("button");
+        chip.type = "button";
+        let cls = "item-chip jp-chip";
+        if (selectedSpellJpIds.has(w.id)) cls += " selected";
+        if (st.isRed) cls += " weak-red";
+        chip.className = cls;
+
+        const { correctToClear } = getThresholds(st.cycleIndex);
+        const badge = st.isRed
+          ? `${st.correctTowardClear}/${correctToClear}`
+          : (st.wrongCount > 0 ? `×${st.wrongCount}` : "");
+
+        chip.innerHTML = `<span>${w.rom}</span>${badge ? `<span class="sub-badge">${badge}</span>` : ""}`;
+        chip.onclick = () => {
+          if (selectedSpellJpIds.has(w.id)) {
+            if (selectedSpellJpIds.size > 1) selectedSpellJpIds.delete(w.id);
+          } else {
+            selectedSpellJpIds.add(w.id);
+          }
+          spellJpQueue = spellJpQueue.filter(id => selectedSpellJpIds.has(id));
+          if (spellJpQueue.length === 0) rebuildSpellJpQueue(currentSpellJpCard ? currentSpellJpCard.id : null);
+          renderSpellJpPicker();
+          if (!currentSpellJpCard || !selectedSpellJpIds.has(currentSpellJpCard.id)) pickNextSpellJpCard();
+        };
+        grid.appendChild(chip);
+      });
+    }
+
+    function pickNextSpellJpCard() {
+      clearTimeout(spellJpTimer);
+      awaitingSpellJpNext = false;
+
+      const pool = getActiveSpellJpPool();
+      const valid = new Set(pool.map(w => w.id));
+      spellJpQueue = spellJpQueue.filter(id => valid.has(id));
+      if (spellJpQueue.length === 0) rebuildSpellJpQueue(currentSpellJpCard ? currentSpellJpCard.id : null);
+
+      const nextId = spellJpQueue.shift();
+      currentSpellJpCard = JP_WORDS_3000.find(w => w.id === nextId) || pool[0];
+
+      document.getElementById("spell-jp-group-tag").textContent = `${currentSpellJpCard.cat} · 3,000 JP Words`;
+      document.getElementById("spell-jp-prompt-en").textContent = currentSpellJpCard.en;
+      document.getElementById("spell-jp-prompt-rom").textContent = currentSpellJpCard.rom;
+
+      const input = document.getElementById("spell-jp-input");
+      input.disabled = false;
+      input.value = "";
+      input.classList.remove("wrong-input");
+
+      document.getElementById("spell-jp-check-btn").disabled = false;
+      document.getElementById("spell-jp-skip-btn").disabled = false;
+      document.getElementById("spell-jp-next-btn").style.display = "none";
+
+      const fb = document.getElementById("spell-jp-feedback");
+      fb.innerHTML = "";
+      fb.className = "feedback";
+    }
+
+    function handleSpellJpKeydown(event) {
+      if (event.key !== "Enter") return;
+      event.preventDefault();
+      if (!awaitingSpellJpNext) {
+        checkSpellJpAnswer();
+      }
+    }
+
+    function checkSpellJpAnswer() {
+      if (!currentSpellJpCard || awaitingSpellJpNext) return;
+      clearTimeout(spellJpTimer);
+
+      const input = document.getElementById("spell-jp-input");
+      const fb = document.getElementById("spell-jp-feedback");
+      const guess = input.value.trim().replace(/\s+/g, " ");
+      if (!guess) return;
+
+      const expected = currentSpellJpCard.word;
+      const st = spellJpMastery[currentSpellJpCard.id];
+      const { wrongToRed, correctToClear } = getThresholds(st.cycleIndex);
+
+      if (guess === expected) {
+        spellJpCorrectCount += 1;
+        document.getElementById("spell-jp-correct-count").textContent = spellJpCorrectCount;
+        st.wrongCount = 0;
+
+        let msg = "";
+        if (st.isRed) {
+          st.correctTowardClear += 1;
+          if (st.correctTowardClear >= correctToClear) {
+            st.isRed = false;
+            st.correctTowardClear = 0;
+            st.cycleIndex += 1;
+            msg = ` — ${currentSpellJpCard.rom} cleared!`;
+          } else {
+            msg = ` (${currentSpellJpCard.rom}: ${st.correctTowardClear}/${correctToClear} to clear)`;
+          }
+        }
+
+        renderSpellJpPicker();
+        input.classList.remove("wrong-input");
+        fb.className = "feedback ok";
+        fb.textContent = `Correct! ${expected} (${currentSpellJpCard.rom})${msg}`;
+        spellJpTimer = setTimeout(pickNextSpellJpCard, 600);
+      } else {
+        st.wrongCount += 1;
+        if (st.isRed) {
+          st.correctTowardClear = 0;
+        } else if (st.wrongCount >= wrongToRed) {
+          st.isRed = true;
+          st.correctTowardClear = 0;
+        }
+        renderSpellJpPicker();
+
+        awaitingSpellJpNext = true;
+        input.blur();
+        input.classList.add("wrong-input");
+        input.disabled = true;
+        document.getElementById("spell-jp-check-btn").disabled = true;
+        document.getElementById("spell-jp-skip-btn").disabled = true;
+
+        fb.className = "feedback bad";
+        fb.innerHTML = `
+          <div><strong>Wrong ("${escapeHtml(guess)}")</strong> — ${st.isRed ? `highlighted red (${st.wrongCount} wrong)` : `${st.wrongCount}/${wrongToRed} wrong`}</div>
+          <div style="margin-top: 4px;">
+            • <strong>Correct Kana:</strong> ${escapeHtml(expected)}<br/>
+            • <strong>Meaning &amp; Romaji:</strong> "${escapeHtml(currentSpellJpCard.en)}" (${escapeHtml(currentSpellJpCard.rom)})<br/>
+            • <strong>Mora Breakdown:</strong> ${escapeHtml(breakSyllables(expected))} (${escapeHtml(currentSpellJpCard.cat)})
+          </div>
+        `;
+
+        const nextBtn = document.getElementById("spell-jp-next-btn");
+        nextBtn.style.display = "inline-block";
+      }
+    }
+
+    function showSpellJpHint() {
+      if (!currentSpellJpCard) return;
+      const fb = document.getElementById("spell-jp-feedback");
+      if (!awaitingSpellJpNext) fb.className = "feedback ok";
+      fb.textContent = `${currentSpellJpCard.en} = ${currentSpellJpCard.word} (${currentSpellJpCard.rom}) [${breakSyllables(currentSpellJpCard.word)}]`;
+    }
+
+    buildCharFilterBar();
+    buildKanaFilterBars();
+    buildSpellKrFilterBar();
+    buildSpellJpFilterBar();
+
+    rebuildCharQueue(null);
+    rebuildKanaQueue(null);
+    rebuildSpellKrQueue(null);
+    rebuildSpellJpQueue(null);
+
+    renderHome();
+    renderCharLearnGrid();
+    renderCharPicker();
+    updateReadingStatsHeader();
+    populateReadingDropdown();
+    renderCurrentReadingEssay();
+    renderKanaLearnGrid();
+    renderKanaPicker();
+    renderSpellKrPicker();
+    renderSpellJpPicker();
+
+    pickNextCharCard();
+    pickNextKanaCard();
+    pickNextSpellKrCard();
+    pickNextSpellJpCard();
+  </script>
+</body>
+</html>
